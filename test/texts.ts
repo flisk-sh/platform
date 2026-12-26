@@ -2,8 +2,9 @@
 // text without a translation. A part that the code fills in is `{}`, as in src/uk.ts.
 import { readdirSync, readFileSync } from 'node:fs';
 import ts from 'typescript';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (path: string) => readFileSync(ROOT + path, 'utf8');
 const files = (dir: string): string[] => readdirSync(ROOT + dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(`${dir}/${f.name}`) : /\.(tsx?|js)$/.test(f.name) ? [`${dir}/${f.name}`] : []));
 
