@@ -104,3 +104,9 @@ describe('what account.flisk.si can ask for a person', () => {
     expect((await quiet(() => worker.fetch(new Request(`${ORIGIN}/fs1/check`), env))).status).toBe(401);
   });
 });
+
+test('/openapi.json is 404, not the page with 200, and the Worker is asked before the files', async () => {
+  const res = await worker.fetch(new Request(`${ORIGIN}/openapi.json`), {});
+  expect([res.status, res.headers.get('content-type')]).toEqual([404, expect.stringContaining('application/json')]);
+  expect(Bun.TOML.parse(await Bun.file(new URL('../wrangler.toml', import.meta.url)).text()).assets.run_worker_first).toContain('/openapi.json');
+});

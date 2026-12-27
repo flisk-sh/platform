@@ -244,6 +244,8 @@ const SERVICE_PATHS = new Set(['/person-data', '/fs1/check', '/service/projects'
 export default {
   async fetch(req: Request, env: Env, ctx: Ctx): Promise<Response> {
     const { pathname } = new URL(req.url);
+    // Platform has no API of its own. Without this the page would come back with 200, and a tool would take it for a description (ADR 0022).
+    if (pathname === '/openapi.json') return fail(404, 'Flisk Platform has no API of its own. The APIs of its products are at /apis.');
     if (!SERVICE_PATHS.has(pathname)) return worker.fetch(req, env, ctx);
     // The kit catches a failure on every other path. Here the caller is a Flisk service: it gets an answer it can show, never a crash
     // (docs/adr/0020-a-service-call-gets-an-answer-when-storage-fails.md).
