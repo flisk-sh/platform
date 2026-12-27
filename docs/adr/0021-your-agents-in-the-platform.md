@@ -22,7 +22,8 @@ ICE is impact, confidence and ease, each from 1 to 10, multiplied. Nobody has us
 
 ## Decision
 
-- **Option A**, at `/mcp`. On top is what waits for a yes, then the agents with their last calls, then the way to more servers.
+- **Option A**, at `/agents`. Not at `/mcp`: on Flisk sites that address is where an agent connects, and this is a page for people.
+ - On top is what waits for a yes, then the agents with their last calls, then the way to more servers.
 - It asks Connectors for one thing, `GET /service/agents`, with the signed call of [0017](0017-one-menu-the-screens-move-in-the-services-stay.md).
   Connectors allows Platform this one action and nothing else (flisk-sh/connectors ADR 0170).
 - "Answer" and "Manage" open `account.flisk.si`.
