@@ -39,7 +39,7 @@ They hold for new APIs, and for an old one when its next version is made. No wor
 1. **Address:** the product's own, under `/v1`. For example `https://search.flisk.si/v1/search`.
 2. **Description:** `GET /openapi.json` is OpenAPI 3.1, sent as JSON. An address that does not exist answers 404, never a web page with 200.
 3. **Key:** `Authorization: Bearer <key>`. The key starts with the product's name (`host_…` and `fleet_…` do already), is shown once and is stored only as a hash. It is never part of an address. A check that only reads public data may work without a key.
-4. **Errors:** `{"error": {"code": "daily_limit", "message": "One sentence for a person."}}` with the right status. A 429 also has `Retry-After`.
+4. **Errors:** `{"error": {"code": "daily_limit", "message": "One sentence for a person."}}` with the right status. A `hint` next to them is optional: what the caller can do about it. A 429 also has `Retry-After`.
 5. **Words and lists:** `camelCase` names, times in ISO 8601 UTC, lists as `{"items": [], "next": null}`. An API that follows a well-known one, such as OpenAI's or Exa's, keeps those names instead.
 6. **Versions:** a change that breaks a caller gets a new path. The old one sends `Deprecation` and `Sunset` at least 90 days before it ends, as Fleet promises already.
 7. **For agents:** `/llms.txt` links the API. An MCP server runs the same code under the same limits.
