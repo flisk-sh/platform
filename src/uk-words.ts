@@ -195,6 +195,7 @@ export const words: Record<string, string> = {
   'Write the repository as owner/name.': 'Напиши репозиторій у вигляді owner/name.',
   'Give a site or a repo.': 'Вкажи сайт або репозиторій.',
   'Too many checks. Wait a minute and try again.': 'Забагато перевірок. Зачекай хвилину й спробуй ще раз.',
+  'Everybody together has used up the new checks of today. They start again at 00:00 UTC.': 'Усі разом використали нові перевірки на сьогодні. Вони почнуться знову о 00:00 UTC.',
   'The check answered {}.': 'Перевірка відповіла {0}.',
   'Checking…': 'Перевіряємо…',
   Checking: 'Перевіряємо',

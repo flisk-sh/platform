@@ -54,43 +54,43 @@ export const APIS: Api[] = [
   },
   {
     host: 'platform.flisk.si', name: 'Platform', does: 'Runs every check on a site and a repository at once, one line of JSON for each.',
-    docs: 'https://platform.flisk.si/llms.txt', isText: true, code: (t) => ({ path: `/api/check?${t.both}` }),
+    docs: 'https://platform.flisk.si/openapi.json', isOpenApi: true, isText: true, code: (t) => ({ path: `/api/check?${t.both}` }),
   },
   {
     host: 'citable.flisk.si', name: 'Citable', does: 'Scores how well AI answers can read and cite a page.',
-    docs: 'https://citable.flisk.si/llms.txt', uses: 'site', code: (t) => ({ path: `/api/check?url=${q(t.url)}` }),
+    docs: 'https://citable.flisk.si/openapi.json', isOpenApi: true, uses: 'site', code: (t) => ({ path: `/api/check?url=${q(t.url)}` }),
   },
   {
     host: 'link-preview.flisk.si', name: 'Link Preview', does: 'Scores how a link looks when someone shares it.',
-    docs: 'https://link-preview.flisk.si/', uses: 'site', code: (t) => ({ path: `/api/check?url=${q(t.url)}` }),
+    docs: 'https://link-preview.flisk.si/openapi.json', isOpenApi: true, uses: 'site', code: (t) => ({ path: `/api/check?url=${q(t.url)}` }),
   },
   {
     host: 'readme.flisk.si', name: 'README Score', does: 'Scores the README of a repository, with a fix for every miss.',
-    docs: 'https://readme.flisk.si/llms.txt', uses: 'repo', code: (t) => ({ path: `/api/score?repo=${t.repo}` }),
+    docs: 'https://readme.flisk.si/openapi.json', isOpenApi: true, uses: 'repo', code: (t) => ({ path: `/api/score?repo=${t.repo}` }),
   },
   {
     host: 'mail-score.flisk.si', name: 'Email Domain Score', does: 'Scores the email settings of a domain.',
-    docs: 'https://mail-score.flisk.si/', uses: 'site', code: (t) => ({ path: `/api/check?domain=${t.domain}` }),
+    docs: 'https://mail-score.flisk.si/openapi.json', isOpenApi: true, uses: 'site', code: (t) => ({ path: `/api/check?domain=${t.domain}` }),
   },
   {
     host: 'pin-check.flisk.si', name: 'Actions Pin Check', does: 'Finds the GitHub Actions of a repository that can change under you.',
-    docs: 'https://pin-check.flisk.si/', uses: 'repo', code: (t) => ({ path: `/api/check?repo=${t.repo}` }),
+    docs: 'https://pin-check.flisk.si/openapi.json', isOpenApi: true, uses: 'repo', code: (t) => ({ path: `/api/check?repo=${t.repo}` }),
   },
   {
     host: 'eol-check.flisk.si', name: 'Still Supported', does: 'Finds the versions in a repository that are past their end of life.',
-    docs: 'https://eol-check.flisk.si/', uses: 'repo', code: (t) => ({ path: `/api/check?repo=${t.repo}` }),
+    docs: 'https://eol-check.flisk.si/openapi.json', isOpenApi: true, uses: 'repo', code: (t) => ({ path: `/api/check?repo=${t.repo}` }),
   },
   {
     host: 'real-package.flisk.si', name: 'Real Package', does: 'Says if an npm or PyPI package is real, and how old it is.',
-    docs: 'https://real-package.flisk.si/', code: () => ({ path: '/api/check?names=react,express' }),
+    docs: 'https://real-package.flisk.si/openapi.json', isOpenApi: true, code: () => ({ path: '/api/check?names=react,express' }),
   },
   {
     host: 'ranker.flisk.si', name: 'Ranker', does: 'Lists the products that gained the most GitHub stars.',
-    docs: 'https://ranker.flisk.si/llms.txt', code: () => ({ path: '/api/trending?period=daily' }),
+    docs: 'https://ranker.flisk.si/openapi.json', isOpenApi: true, code: () => ({ path: '/api/trending?period=daily' }),
   },
   {
     host: 'gardener.flisk.si', name: 'Gardener', does: 'Draws the dependencies of a repository as an SVG picture.',
-    docs: 'https://gardener.flisk.si/', isText: true, uses: 'repo', code: (t) => ({ path: `/${t.repo}.svg` }),
+    docs: 'https://gardener.flisk.si/openapi.json', isOpenApi: true, isText: true, uses: 'repo', code: (t) => ({ path: `/${t.repo}.svg` }),
   },
   {
     host: 'grow.flisk.si', name: 'Grow', does: 'Writes a plan to find the first customers of a website.',
@@ -118,7 +118,7 @@ export const APIS: Api[] = [
   },
   {
     host: 'games.flisk.si', name: 'Games', does: 'Gives the list of games as one JSON file.',
-    docs: 'https://games.flisk.si/llms.txt', code: () => ({ path: '/catalog.json' }),
+    docs: 'https://games.flisk.si/openapi.json', isOpenApi: true, code: () => ({ path: '/catalog.json' }),
   },
   {
     host: 'roadmap.flisk.si', name: 'DevEx Roadmap', does: 'Gives the whole roadmap of developer tools as one JSON file.',

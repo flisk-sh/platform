@@ -44,7 +44,7 @@ We asked every product in `src/apis.ts` on 2026-12-27 and compared the answers w
 
 ### 1. Descriptions first
 
-Each of the 21 products gets `/openapi.json` by the rules of 0022: a name and an answer shape for every call, a link in `/llms.txt`, and a test that compares it with the routes. The same pull request checks that the API has a daily limit over all callers, and adds one where it is missing. We describe what the API does today. An old error shape stays as it is until that API gets its next version.
+Each of the 21 products gets `/openapi.json` by the rules of 0022: a name and an answer shape for every call, a link in `/llms.txt`, and a test that compares it with the routes. The same pull request checks that the API has a daily limit over all callers, and adds one where it is missing. An API whose answers are files, or that only reads what is already kept, gets no daily limit: counting would cost more than the answer. We describe what the API does today. An old error shape stays as it is until that API gets its next version.
 
 ### 2. One package, made from the descriptions
 

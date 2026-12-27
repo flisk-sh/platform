@@ -1,9 +1,10 @@
 // platform.flisk.si. The kit does sign-in and the checks around the API; this adds the live check, the projects and Ship.
-// The pages are static files, so this Worker runs only for /api, /auth, /healthz, /person-data and /fs1/check for account.flisk.si, and /service/projects for Ship and Analytics.
+// The pages are static files, so this Worker runs only for /api, /v1 (404), /auth, /healthz, /person-data and /fs1/check for account.flisk.si, and /service/projects for Ship and Analytics.
 import { createWorker, fail, HEADERS, json, type ApiCall, type Ctx, type Deps, type OpenCall, type PortalEnv } from '../kit/server/portal.ts';
 import { sendTrace } from '../kit/server/trace.js';
 import { checkSite, runChecks } from './check.js';
-import { parseRepo, parseSite, tagCounts } from './hosts.js';
+import { addressKey, parseRepo, parseSite, tagCounts } from './hosts.js';
+import { dayWait, type DailyObjects } from './daily.ts';
 import { clearPracticeCookie, endPracticeOf, practiceCookie, practiceIdOf, practiceOf, startPractice } from './practice.js';
 import { PATHS, practiceKind } from './practice-routes.js';
 import { practiceCalls } from './practice-calls.js';
@@ -15,6 +16,7 @@ import { ServiceError } from './service-call.js';
 import { agents, computers, keys, search, sites, visitors } from './service-screens.js';
 import { canCallShip, shipClient } from './ship.js';
 
+export { DailyChecks } from './daily.ts';
 export { Deletions } from './person.js';
 export { Practice, PracticeDesk } from './practice.js';
 export { Account } from './projects.js';
@@ -24,11 +26,14 @@ interface Objects { idFromName(name: string): unknown; get(id: unknown): { fetch
 export interface Env extends PortalEnv {
   ACCOUNTS: Objects; DELETIONS: Objects; PRACTICE: Objects; PRACTICE_DESK: Objects;
   CITABLE: Service; LINK_PREVIEW: Service; README: Service; MAIL: Service; PINS: Service; VERSIONS: Service; RANKER: Service; SHIP?: Service; INFERENCE?: Service; ANALYTICS?: Service; FLEET?: Service; CONNECTORS?: Service;
+  DAILY?: DailyObjects;
   CHECK_LIMIT?: { limit(of: { key: string }): Promise<{ success: boolean }> };
 }
 
 const ELSEWHERE = new Set(['site', 'gel', 'place', 'design']);
 const ABOUT_SITE = new Set(['citable', 'preview', 'mail']);
+
+const tooMany = () => json({ error: 'Too many checks. Wait a minute and try again.' }, 429, { 'retry-after': '60' });
 
 async function check({ req, env, ctx, url, now, deps }: OpenCall<Env>) {
   const typedSite = url.searchParams.get('site');
@@ -45,7 +50,9 @@ async function check({ req, env, ctx, url, now, deps }: OpenCall<Env>) {
   if (kept) return kept;
 
   const ip = req.headers.get('cf-connecting-ip');
-  if (env.CHECK_LIMIT && !(await env.CHECK_LIMIT.limit({ key: ip || 'unknown' })).success) return fail(429, 'Too many checks. Wait a minute and try again.');
+  if (env.CHECK_LIMIT && !(await env.CHECK_LIMIT.limit({ key: addressKey(ip) })).success) return tooMany();
+  const wait = env.DAILY ? await dayWait(env.DAILY) : 0;
+  if (wait) return json({ error: 'Everybody together has used up the new checks of today. They start again at 00:00 UTC.' }, 429, { 'retry-after': String(wait) });
 
   const type = { ...HEADERS, 'content-type': 'application/x-ndjson; charset=utf-8' };
   const { readable, writable } = new TransformStream();
@@ -92,7 +99,7 @@ async function look({ env, user, now, deps }: ApiCall<Env>, id: string) {
   const { projects: mine } = await (await account.fetch('https://account/')).json() as { projects: { id: string; site: string; repo: string; tag?: number }[] };
   const p = mine.find((x) => x.id === id);
   if (!p) return fail(404, 'Not found.');
-  if (env.CHECK_LIMIT && !(await env.CHECK_LIMIT.limit({ key: `person:${user.id}` })).success) return fail(429, 'Too many checks. Wait a minute and try again.');
+  if (env.CHECK_LIMIT && !(await env.CHECK_LIMIT.limit({ key: `person:${user.id}` })).success) return tooMany();
   const site = p.site ? parseSite(p.site) : null;
   const [seen, place] = await Promise.all([site ? checkSite(site, deps) : null, p.repo ? checkPlace(p.repo, deps) : null]);
   let project: unknown = p;
@@ -252,8 +259,8 @@ const SERVICE_PATHS = new Set(['/person-data', '/fs1/check', '/service/projects'
 export default {
   async fetch(req: Request, env: Env, ctx: Ctx): Promise<Response> {
     const { pathname } = new URL(req.url);
-    // Platform has no API of its own. Without this the page would come back with 200, and a tool would take it for a description (ADR 0022).
-    if (pathname === '/openapi.json') return fail(404, 'Not found.');
+    // The API is /api/check (public/openapi.json). Without this the page would come back with 200 under /v1, and a tool would take it for an API (ADR 0022).
+    if (/^\/v1(\/|$)/.test(pathname)) return fail(404, 'Not found.');
     if (!SERVICE_PATHS.has(pathname)) return worker.fetch(req, env, ctx);
     // The kit catches a failure on every other path. Here the caller is a Flisk service: it gets an answer it can show, never a crash
     // (docs/adr/0020-a-service-call-gets-an-answer-when-storage-fails.md).

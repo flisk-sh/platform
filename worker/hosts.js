@@ -50,3 +50,13 @@ export function parseRepo(input) {
   if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(owner || '') || !/^[A-Za-z0-9._-]{1,100}$/.test(name || '') || /^\.+$/.test(name)) return null;
   return `${owner}/${name}`;
 }
+
+/** What a visitor without a sign-in is counted under. One person has a whole IPv6 network, so its first four groups count as one address. */
+export function addressKey(ip) {
+  if (!ip?.includes(':')) return ip || 'unknown';
+  const [left, right] = ip.toLowerCase().split('::');
+  const head = left ? left.split(':') : [];
+  const tail = right ? right.split(':') : [];
+  const fill = right === undefined ? 0 : Math.max(0, 8 - head.length - tail.length);
+  return [...head, ...Array(fill).fill('0'), ...tail].slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':');
+}
