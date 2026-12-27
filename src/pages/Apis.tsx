@@ -12,9 +12,9 @@ import { Heading, Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { Page } from '../../kit/Page.tsx';
-import { Empty } from '../../kit/states.tsx';
+import { Empty, Failed } from '../../kit/states.tsx';
 import type { Target } from '../api.ts';
-import { APIS, codeOf, NO_API, type Api } from '../apis.ts';
+import { APIS, codeOf, isExample, NO_API, type Api } from '../apis.ts';
 import { say } from '../language.ts';
 import { useProjects } from '../projects.tsx';
 
@@ -32,6 +32,7 @@ function One({ api, target }: { api: Api; target: Target }) {
         <Link href={api.docs} isExternalLink>{api.isOpenApi ? 'OpenAPI' : 'About this API'}</Link>
       </HStack>
       {api.key && <Text color="secondary">Keep the key on your server. A key in a web page can be read by every visitor.</Text>}
+      {isExample(api, target) && (target.site || target.repo) && <Text color="secondary">{api.uses === 'site' ? 'This project has no website, so the sample has an example.' : 'This project has no repository, so the sample has an example.'}</Text>}
       <CodeBlock width="100%" title="Terminal" language="bash" code={code.curl} />
       <CodeBlock width="100%" title="JavaScript" language="javascript" code={code.javascript} />
     </VStack>
@@ -68,7 +69,7 @@ export function AllApis({ q, onSearch, target }: { q: string; onSearch: (q: stri
 }
 
 export default function Apis() {
-  const { projects } = useProjects();
+  const { projects, error, load } = useProjects();
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState<string>();
   const project = projects?.find((p) => p.id === picked) ?? projects?.[0];
@@ -76,6 +77,7 @@ export default function Apis() {
     <Page title="APIs" about="One request to copy for every Flisk product" width="mixed"
       bar={<TextInput label="Search APIs" isLabelHidden type="search" placeholder="Search APIs" startIcon="search" value={q} onChange={setQ} hasClear width="100%" />}>
       <VStack gap={6}>
+        {error && !projects?.length && <Failed message={error} onRetry={load} />}
         {project && <Selector label="Fill in the samples with" value={project.id} onChange={setPicked} options={(projects ?? []).map((p) => ({ value: p.id, label: p.name }))} />}
         <AllApis q={q} onSearch={setQ} target={{ site: project?.site ?? '', repo: project?.repo ?? '' }} />
       </VStack>

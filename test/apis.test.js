@@ -1,7 +1,7 @@
 // Every product has an API or says why not (docs/adr/0022).
 import { expect, test } from 'bun:test';
 import catalog from '../src/data/catalog.json';
-import { APIS, codeOf, NO_API, requestOf } from '../src/apis.ts';
+import { APIS, codeOf, isExample, NO_API, requestOf } from '../src/apis.ts';
 import { SERVICES } from '../src/services.ts';
 
 const target = { site: 'shop.com/en', repo: 'o/r' };
@@ -27,16 +27,30 @@ test('every address is valid, and the description is on the site of the product'
 });
 test('the samples carry the project, and the key only by its name', () => {
   const of = (host, t = target) => codeOf(APIS.find((a) => a.host === host), t);
-  expect(of('citable.flisk.si').curl).toBe('curl "https://citable.flisk.si/api/check?url=https%3A%2F%2Fshop.com%2Fen"');
-  expect(of('mail-score.flisk.si').curl).toContain('domain=shop.com"');
+  expect(of('citable.flisk.si').curl).toBe("curl 'https://citable.flisk.si/api/check?url=https%3A%2F%2Fshop.com%2Fen'");
+  expect(of('mail-score.flisk.si').curl).toContain("domain=shop.com'")
+  expect(of('mail-score.flisk.si', { site: 'www.shop.com', repo: '' }).curl).toContain("domain=shop.com'");
+  expect(of('platform.flisk.si').curl).toContain('site=shop.com%2Fen&repo=o%2Fr');
+  expect(of('platform.flisk.si', { site: 'shop.com', repo: '' }).curl).not.toContain('repo=');
   expect(of('readme.flisk.si', { site: '', repo: '' }).curl).toContain('repo=oven-sh/bun');
-  expect(of('search.flisk.si').curl).toBe(`curl "https://search.flisk.si/v1/search" \\\n  -H "Authorization: Bearer $FLISK_SEARCH_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"query":"react compiler","numResults":5}'`);
+  expect(of('search.flisk.si').curl).toBe(`curl 'https://search.flisk.si/v1/search' \\\n  -H "Authorization: Bearer $FLISK_SEARCH_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"query":"react compiler","numResults":5}'`);
 });
 test('the JavaScript sample sends the same request', async () => {
-  for (const a of APIS) {
+  for (const target of [{ site: 'shop.com/en', repo: 'o/r' }, { site: "shop.com/it's", repo: '' }]) for (const a of APIS) {
     const seen = [];
     const fake = async (url, init = {}) => { seen.push({ url, method: init.method ?? 'GET', body: init.body && JSON.parse(init.body), auth: init.headers?.Authorization }); return new Response('{}'); };
     await new Function('fetch', 'process', 'console', `return (async () => { ${codeOf(a, target).javascript} })()`)(fake, { env: { [a.key?.env]: 'k' } }, { log() {} });
     expect(seen).toEqual([{ ...requestOf(a, target), auth: a.key ? 'Bearer k' : undefined }]);
   }
+});
+test('an apostrophe in an address does not end the text for the shell', async () => {
+  const grow = APIS.find((a) => a.host === 'grow.flisk.si');
+  const odd = { site: "shop.com/it's", repo: '' };
+  const args = await Bun.$`sh -c ${codeOf(grow, odd).curl.replace(/^curl/, "printf '%s\\n'")}`.text();
+  expect(JSON.parse(args.trim().split('\n').at(-1))).toEqual({ url: "https://shop.com/it's" });
+});
+test('a sample says when it is not about the project', () => {
+  const of = (host, t) => isExample(APIS.find((a) => a.host === host), t);
+  expect([of('readme.flisk.si', { site: 'a.com', repo: '' }), of('readme.flisk.si', target), of('citable.flisk.si', { site: '', repo: 'o/r' }), of('maps.flisk.si', { site: '', repo: '' })]).toEqual([true, false, true, false]);
+  for (const a of APIS) if (/\bt\.(url|domain|repo)/.test(a.code.toString())) expect([a.host, Boolean(a.uses)]).toEqual([a.host, true]);
 });
