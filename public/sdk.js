@@ -21,9 +21,9 @@ export class FliskError extends Error {
 
 const isPage = () => typeof window !== 'undefined' && typeof document !== 'undefined';
 
-export function createFlisk({ inferenceKey, fleetKey, fetch: fetchFn = globalThis.fetch } = {}) {
+export function createFlisk({ inferenceKey, fleetKey, searchKey, fetch: fetchFn = globalThis.fetch } = {}) {
   // Anyone can read a key that is sent to a browser.
-  if (isPage() && (inferenceKey || fleetKey)) throw new FliskError('Keep Flisk keys on your server. A key in a web page can be read by every visitor.', 0, 'key_in_browser');
+  if (isPage() && (inferenceKey || fleetKey || searchKey)) throw new FliskError('Keep Flisk keys on your server. A key in a web page can be read by every visitor.', 0, 'key_in_browser');
 
   async function call(url, { method = 'GET', key, keyName, body, signal } = {}) {
     if (keyName && !key) throw new FliskError(`Set ${keyName} in createFlisk({ ${keyName} }).`, 0, 'no_key');
@@ -44,6 +44,7 @@ export function createFlisk({ inferenceKey, fleetKey, fetch: fetchFn = globalThi
 
   const inference = (path, body, signal) => call(`https://inference.flisk.si/v1${path}`, { method: body ? 'POST' : 'GET', key: inferenceKey, keyName: 'inferenceKey', body, signal });
   const fleet = (path, method = 'GET', body) => call(`https://fleet.flisk.si/v1${path}`, { method, key: fleetKey, keyName: 'fleetKey', body });
+  const search = (path, body, signal) => call(`https://search.flisk.si/v1${path}`, { method: 'POST', key: searchKey, keyName: 'searchKey', body, signal });
   const id = encodeURIComponent;
 
   return {
@@ -63,6 +64,13 @@ export function createFlisk({ inferenceKey, fleetKey, fetch: fetchFn = globalThi
       start: (options = { cpu: 1, ram: 1 }) => fleet('/pods', 'POST', options),
       run: (pod, command) => fleet(`/pods/${id(pod)}/run`, 'POST', { command }),
       stop: (pod) => fleet(`/pods/${id(pod)}`, 'DELETE'),
+    },
+    /** Web pages, from search.flisk.si. Needs searchKey. */
+    search: {
+      /** Finds pages. Options are those of POST /v1/search, such as numResults or contents: { text: true }. */
+      find: (query, { signal, ...options } = {}) => search('/search', { query, ...options }, signal),
+      /** The text of one page, or of several. */
+      read: (urls, { signal, ...options } = {}) => search('/contents', { urls: [urls].flat(), ...options }, signal),
     },
     /** Public checks. No key. */
     check: {

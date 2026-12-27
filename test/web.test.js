@@ -63,7 +63,7 @@ test('every icon exists, and every link is https', async () => {
 test('the samples use only calls the SDK has, and carry the project', () => {
   const flisk = createFlisk();
   const text = JSON.stringify(samples({ site: 'shop.com', repo: 'o/r' }));
-  const calls = [...text.matchAll(/flisk\.((?:ai|check|pods)\.\w+)/g)].map((m) => m[1]);
+  const calls = [...text.matchAll(/flisk\.((?:ai|check|pods|search)\.\w+)/g)].map((m) => m[1]);
   expect(new Set(calls).size).toBeGreaterThanOrEqual(6);
   for (const c of calls) { const [a, b] = c.split('.'); expect(typeof flisk[a][b]).toBe('function'); }
   expect(text).toContain('site=shop.com&repo=o/r');

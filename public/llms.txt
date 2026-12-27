@@ -15,9 +15,14 @@ Steps for each: https://platform.flisk.si/start
 
 - GET https://platform.flisk.si/api/check?site=example.com&repo=owner/name: the live check. One JSON object per line, each with `check` (site and domain checks: site (up, speed, host, tracker), citable (robots, sitemap, llms.txt), preview (link cards), mail (SPF, DKIM, DMARC); repository checks: readme (README score), gel (presence of .github/workflows/gel.yml), pins (Actions pinning), versions (supported versions), stars (repository stars), place (deployment fit), design (design tokens)) and `state` (ok, bad, unknown). 20 checks a minute. Results are kept for 5 minutes.
 
+## The API of every product
+
+- https://platform.flisk.si/apis: a page for people, with one request to copy for each Flisk product and the products that have no API.
+- Search the web: https://search.flisk.si/openapi.json. AI model: https://inference.flisk.si/llms.txt. Agent computers: https://fleet.flisk.si/openapi.json. Analytics: https://analytics.flisk.si/openapi.json.
+
 ## SDK
 
-- https://platform.flisk.si/sdk.js: one ES module with no dependencies. `createFlisk({ inferenceKey, fleetKey })` gives `ai.ask`, `ai.chat`, `pods.start`, `pods.run`, `pods.stop`, `check.citable`, `check.linkPreview`, `check.readme` and `track`. Keep keys on a server.
+- https://platform.flisk.si/sdk.js: one ES module with no dependencies. `createFlisk({ inferenceKey, fleetKey, searchKey })` gives `ai.ask`, `ai.chat`, `search.find`, `search.read`, `pods.start`, `pods.run`, `pods.stop`, `check.citable`, `check.linkPreview`, `check.readme` and `track`. Keep keys on a server.
 
 ## Not open yet
 

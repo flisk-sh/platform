@@ -23,6 +23,19 @@ test('pods and checks call the right address', async () => {
   expect(f.calls.map((c) => `${c.method} ${c.url}`)).toEqual(['POST https://fleet.flisk.si/v1/pods', 'POST https://fleet.flisk.si/v1/pods/a%2Fb/run', 'DELETE https://fleet.flisk.si/v1/pods/p', 'GET https://readme.flisk.si/api/score?repo=o%2Fr']);
   expect(f.calls[3].headers.authorization).toBeUndefined();
 });
+test('search finds pages and reads them', async () => {
+  const f = fake({ results: [] });
+  const flisk = createFlisk({ searchKey: 'k', fetch: f.fetch });
+  await flisk.search.find('bun', { numResults: 3 });
+  await flisk.search.read('https://a.com');
+  await flisk.search.read(['https://a.com', 'https://b.com'], { text: true });
+  expect(f.calls.map((c) => [c.method, c.url, c.headers.authorization, JSON.parse(c.body)])).toEqual([
+    ['POST', 'https://search.flisk.si/v1/search', 'Bearer k', { query: 'bun', numResults: 3 }],
+    ['POST', 'https://search.flisk.si/v1/contents', 'Bearer k', { urls: ['https://a.com'] }],
+    ['POST', 'https://search.flisk.si/v1/contents', 'Bearer k', { urls: ['https://a.com', 'https://b.com'], text: true }],
+  ]);
+  expect((await createFlisk({ fetch: f.fetch }).search.find('x').catch((e) => e)).message).toContain('searchKey');
+});
 test('errors carry the status and the words of the service', async () => {
   const f = fake({ error: { code: 'rate_limited', message: 'slow down' } }, 429);
   const err = await createFlisk({ inferenceKey: 'k', fetch: f.fetch }).ai.ask('x').catch((e) => e);
@@ -41,6 +54,7 @@ test('in a page: keys are refused, events go to the analytics tag', () => {
   const seen = [];
   globalThis.window = {};
   expect(() => createFlisk({ inferenceKey: 'k' })).toThrow('Keep Flisk keys on your server');
+  expect(() => createFlisk({ searchKey: 'k' })).toThrow('Keep Flisk keys on your server');
   expect(createFlisk().track('signup')).toBe(false);
   globalThis.window.flisk = (n) => seen.push(n);
   expect(createFlisk().track('signup')).toBe(true);

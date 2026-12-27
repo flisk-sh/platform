@@ -1,6 +1,6 @@
 # 0022. Every product on the platform has an API
 
-Status: Accepted (2026-12-27, by the owner, on a card: "Yes, all of it"). Not built yet. Builds on [0001](0001-one-console-for-developers.md), [0007](0007-the-missing-services.md) and [0017](0017-one-menu-the-screens-move-in-the-services-stay.md).
+Status: Accepted (2026-12-27, by the owner, on a card: "Yes, all of it"). `/apis`, its test and `flisk.search` in the SDK are built; the rest is not yet. Builds on [0001](0001-one-console-for-developers.md), [0007](0007-the-missing-services.md) and [0017](0017-one-menu-the-screens-move-in-the-services-stay.md).
 
 ## In short
 

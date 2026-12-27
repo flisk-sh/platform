@@ -45,6 +45,7 @@ export default definePortal({
     { path: '/agents', title: 'MCP', page: lazy(() => import('./src/pages/Mcp.tsx')), words: ['agents', 'connectors', 'cabinet', 'claude', 'cursor', 'tools', 'агенти', 'кабінет', 'інструменти'], needsSignIn: true },
     { path: '/services', title: 'Other Flisk sites', page: lazy(() => import('./src/pages/Services.tsx')), words: ['products', 'catalog', 'сервіси', 'продукти'] },
     { path: '/connect', title: 'SDK and API', page: lazy(() => import('./src/pages/Connect.tsx')), words: ['code', 'keys', 'developer', 'код', 'ключі'] },
+    { path: '/apis', title: 'APIs', page: lazy(() => import('./src/pages/Apis.tsx')), words: ['api', 'openapi', 'keys', 'curl', 'search', 'апі', 'ключі'] },
     { path: '/practice', title: 'Practice', page: lazy(() => import('./src/pages/Practice.tsx')), words: ['try', 'learn', 'sandbox', 'test', 'практика', 'спробувати'], needsSignIn: true },
     { path: '/compare', title: 'Compare clouds', page: lazy(() => import('./src/pages/Compare.tsx')), words: ['aws', 'google', 'vercel', 'порівняти', 'хмари'] },
   ],
