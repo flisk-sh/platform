@@ -31,7 +31,7 @@ export const APIS: Api[] = [
   },
   {
     host: 'inference.flisk.si', name: 'Flisk Inference', does: 'Answers with a free AI model, in the format of OpenAI.',
-    key: { href: 'https://inference.flisk.si/', env: 'FLISK_API_KEY' }, docs: 'https://inference.flisk.si/llms.txt',
+    key: { href: 'https://inference.flisk.si/', env: 'FLISK_API_KEY' }, docs: 'https://inference.flisk.si/openapi.json', isOpenApi: true,
     code: () => ({ path: '/v1/chat/completions', method: 'POST', body: { model: 'flisk-wolf-chat', messages: [{ role: 'user', content: 'Hello' }] } }),
   },
   {
@@ -41,7 +41,7 @@ export const APIS: Api[] = [
   },
   {
     host: 'host.flisk.si', name: 'Host', does: 'Lists the free places that can run your agent.',
-    docs: 'https://host.flisk.si/llms.txt', code: () => ({ path: '/v1/hosts-catalog' }),
+    docs: 'https://host.flisk.si/openapi.json', isOpenApi: true, code: () => ({ path: '/v1/hosts-catalog' }),
   },
   {
     host: 'analytics.flisk.si', name: 'Flisk Analytics', does: 'Reads the visits of your websites, and adds a website.',
