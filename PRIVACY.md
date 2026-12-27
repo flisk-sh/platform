@@ -18,7 +18,9 @@ The Chat screen shows Flisk Chat in a window. It gets the name, the website and 
 
 Three more services are asked in your name, when you open a project or their own screen: the project page shows one number of each. AI and keys asks Flisk Inference for the names of your keys and how much they are used. Visitors asks Flisk Analytics for the numbers of your website. Computers asks Fleet which computers it started for you. When you press a button there, that service makes or revokes a key, or stops a computer. A new key passes through our server once, to your browser. We keep and log none of this.
 
-**Delete my data** in the account menu removes all of it at once. It does not delete apps on Ship, keys, visitor numbers or computers: those are kept by their own services.
+The MCP screen asks Flisk Connectors, in your name and only when you open it, which agents you connected: their names, what they may use, which actions they called and when, and a line about each change that waits for your yes. It does not get what the agents sent or what they got back. It passes through our server to your browser, and we keep and log none of it.
+
+**Delete my data** in the account menu removes all of it at once. It does not delete apps on Ship, keys, visitor numbers, computers or connected agents: those are kept by their own services.
 
 account.flisk.si can ask this site for a copy of your projects, or to delete them, when you ask for that there. For an hour after a deletion we remember its GitHub number, so that a mistake cannot delete many people at once.
 
