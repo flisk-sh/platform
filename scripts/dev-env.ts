@@ -3,7 +3,7 @@
 // falls asleep a minute after a deploy, one named "flaky" fails its second deploy, one named "first" is refused once because no
 // provider is connected, and one named "my-app", the name on /start, is kept as finished files, as Ship keeps a Vite app.
 // Its apps answer on their address here, in this process only: without the Analytics tag after the first deploy, with it after the second.
-// Inference, Analytics and Fleet are stand-ins too, with invented numbers.
+// Inference, Analytics, Fleet and Connectors are stand-ins too, with invented numbers.
 // Projects are kept in memory, in the real class over SQLite. The key is made for this run.
 import { Practice, PracticeDesk } from '../worker/practice.js';
 import { Account } from '../worker/projects.js';
@@ -141,7 +141,22 @@ const FLEET = {
   },
 };
 
+const secondsAgo = (s: number) => Math.floor(Date.now() / 1000) - s;
+const CONNECTORS = {
+  async fetch() {
+    return Response.json({
+      agents: [
+        { name: 'Claude', connectors: ['Ship', 'Google Drive', 'Maps', 'Web Search', 'Fleet', 'Analytics'], created: secondsAgo(864_000), last_used: secondsAgo(140), calls_today: 23, recent: [
+          { at: secondsAgo(140), connector: 'Ship', action: 'deploy', code: 202 }, { at: secondsAgo(200), connector: 'Google Drive', action: 'files_search', code: 200 },
+          { at: secondsAgo(320), connector: 'Maps', action: 'plan_day_out', code: 502 }, { at: secondsAgo(4000), connector: null, action: 'list_connections', code: 200 }] },
+        { name: 'Cursor', connectors: ['GitHub'], created: secondsAgo(90_000), last_used: null, calls_today: 0, recent: [] },
+      ],
+      waiting: [{ connector: 'Ship', summary: 'Deploy octo/shop', created: secondsAgo(140), expires: secondsAgo(-460) }],
+    });
+  },
+};
+
 export async function devEnv() {
   const caller = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify']) as CryptoKeyPair;
-  return { ACCOUNTS, PRACTICE, PRACTICE_DESK, SHIP, INFERENCE, ANALYTICS, FLEET, CITABLE: live, LINK_PREVIEW: live, README: live, MAIL: live, PINS: live, VERSIONS: live, RANKER: live, FS1_KEY_202612220000: b64u(await crypto.subtle.exportKey('pkcs8', caller.privateKey) as ArrayBuffer) };
+  return { ACCOUNTS, PRACTICE, PRACTICE_DESK, SHIP, INFERENCE, ANALYTICS, FLEET, CONNECTORS, CITABLE: live, LINK_PREVIEW: live, README: live, MAIL: live, PINS: live, VERSIONS: live, RANKER: live, FS1_KEY_202612220000: b64u(await crypto.subtle.exportKey('pkcs8', caller.privateKey) as ArrayBuffer) };
 }

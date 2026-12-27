@@ -55,7 +55,7 @@ export function Problem({ of }: { of: unknown }) {
   return <Banner status="error" title={wordsOf(of)} endContent={of instanceof CallError && of.needs === 'signin' ? <Button size="sm" label="Sign in" href={signInAgainUrl(who?.login)} /> : undefined} />;
 }
 
-export function ServiceScreen<T>({ p, title, about, service, asked, actions, children }: { p: Project; title: string; about: string; service: Service; asked: Asked<T>; actions?: ReactNode; children: (data: T) => ReactNode }) {
+export function ServiceScreen<T>({ p, title, about, service, asked, actions, children }: { /** The chosen app. A screen that is not about one has none. */ p?: Project; title: string; about: string; service: Service; asked: Asked<T>; actions?: ReactNode; children: (data: T) => ReactNode }) {
   const { practice } = useProjects();
   const openIt = <Button label={`Open ${service.name}`} href={service.url} target="_blank" rel="noopener" />;
   const body = () => {
@@ -65,7 +65,7 @@ export function ServiceScreen<T>({ p, title, about, service, asked, actions, chi
     return <EmptyState title="This did not load" description={asked.error} headingLevel={2} actions={<><Button label="Try again" clickAction={asked.load} />{openIt}</>} />;
   };
   return (
-    <Page title={title} trail={trailOf(p)} about={about} from={service} width="mixed" actions={practice?.active || !asked.data ? undefined : actions}>
+    <Page title={title} trail={p && trailOf(p)} about={about} from={service} width="mixed" actions={practice?.active || !asked.data ? undefined : actions}>
       <VStack gap={8}>
         <PracticeBanner />
         {asked.data && asked.error && <Banner status="warning" title={asked.error} />}

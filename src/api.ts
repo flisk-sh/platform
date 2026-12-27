@@ -94,4 +94,7 @@ export interface VisitorsAnswer { domain: string; /** null: this person has not 
 
 export interface Computer { id: string; provider: string; cpu: number; ram: number; pricePerHour: number | null; started: string; /** It was started long ago, and its provider may have stopped it. */ isUnsure: boolean }
 export interface ComputersAnswer { computers: Computer[]; hasProvider: boolean | null }
+/** An agent that signed in to Flisk Connectors. A call without a connector asked Connectors itself, for example what the agent may use. */
+export interface Agent { name: string; connectors: string[]; created: string; lastUsed: string | null; callsToday: number; recent: { at: string; connector: string | null; action: string; failed: boolean }[] }
+export interface AgentsAnswer { agents: Agent[]; waiting: { connector: string; summary: string; expires: string }[] }
 export const stopComputer = (id: string) => call<{ stopped: true }>(`/api/computers/${encodeURIComponent(id)}`, { method: 'DELETE' });

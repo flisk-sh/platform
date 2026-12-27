@@ -12,7 +12,7 @@ import { readEdit, readNew } from './project-input.js';
 import { personRoutes } from './person.js';
 import { checkPlace } from './repo-files.js';
 import { ServiceError } from './service-call.js';
-import { computers, keys, visitors } from './service-screens.js';
+import { agents, computers, keys, visitors } from './service-screens.js';
 import { canCallShip, shipClient } from './ship.js';
 
 export { Deletions } from './person.js';
@@ -23,7 +23,7 @@ interface Service { fetch(req: Request): Promise<Response> }
 interface Objects { idFromName(name: string): unknown; get(id: unknown): { fetch(url: string, init?: RequestInit): Promise<Response> } }
 export interface Env extends PortalEnv {
   ACCOUNTS: Objects; DELETIONS: Objects; PRACTICE: Objects; PRACTICE_DESK: Objects;
-  CITABLE: Service; LINK_PREVIEW: Service; README: Service; MAIL: Service; PINS: Service; VERSIONS: Service; RANKER: Service; SHIP?: Service; INFERENCE?: Service; ANALYTICS?: Service; FLEET?: Service;
+  CITABLE: Service; LINK_PREVIEW: Service; README: Service; MAIL: Service; PINS: Service; VERSIONS: Service; RANKER: Service; SHIP?: Service; INFERENCE?: Service; ANALYTICS?: Service; FLEET?: Service; CONNECTORS?: Service;
   CHECK_LIMIT?: { limit(of: { key: string }): Promise<{ success: boolean }> };
 }
 
@@ -149,10 +149,10 @@ async function ship({ req, env, user, url, now }: ApiCall<Env>, practiceId: stri
   }
 }
 
-// The screens "AI and keys", "Visitors" and "Computers" (docs/adr/0017): each reads its service in the person's name, and changes
+// The screens "AI and keys", "Visitors", "Computers" and "MCP" (docs/adr/0017 and 0021): each reads its service in the person's name, and changes
 // something only when they press a button. The service keeps the data; nothing is stored or logged here, above all not a new key.
-const SCREENS = { keys, visitors, computers };
-const SCREEN = /^\/api\/(keys|visitors|computers)(?:\/([\w.:%~-]{1,300}))?$/;
+const SCREENS = { keys, visitors, computers, agents };
+const SCREEN = /^\/api\/(keys|visitors|computers|agents)(?:\/([\w.:%~-]{1,300}))?$/;
 async function screen({ req, env, user, url, now }: ApiCall<Env>, name: keyof typeof SCREENS, id: string) {
   const acts = SCREENS[name](env, user, now);
   const act = req.method === 'GET' && !id ? 'read' : req.method === 'POST' && !id ? 'create' : req.method === 'DELETE' && id ? 'remove' : '';

@@ -97,6 +97,11 @@ service = "analytics"
 binding = "FLEET"
 service = "fleet"
 
+# The screen "MCP" (docs/adr/0021): a person's own agents, read only.
+[[services]]
+binding = "CONNECTORS"
+service = "flisk-connectors"
+
 [[ratelimits]]
 name = "CHECK_LIMIT"
 namespace_id = "7401"

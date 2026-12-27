@@ -122,6 +122,31 @@ describe('Computers', () => {
   });
 });
 
+describe('MCP', () => {
+  const at = NOW / 1000;
+  const answer = {
+    agents: [{ name: 'Claude', connectors: ['Ship'], created: at - 900, last_used: null, calls_today: 2, id: 'never shown', recent: [{ at, connector: 'Ship', action: 'projects', code: 200 }, { at, connector: null, action: 'list_connections', code: 502 }] }],
+    waiting: [{ connector: 'Ship', summary: 'Deploy ana/shop', created: at, expires: at + 600 }],
+  };
+  test('shows the agents, their calls and what waits, in the name of this person', async () => {
+    const CONNECTORS = fake({ 'GET /service/agents': answer });
+    const now = new Date(NOW).toISOString();
+    expect((await call('GET', '/api/agents', makeEnv({ CONNECTORS }))).body).toEqual({
+      agents: [{ name: 'Claude', connectors: ['Ship'], created: new Date(NOW - 900_000).toISOString(), lastUsed: null, callsToday: 2, recent: [{ at: now, connector: 'Ship', action: 'projects', failed: false }, { at: now, connector: null, action: 'list_connections', failed: true }] }],
+      waiting: [{ connector: 'Ship', summary: 'Deploy ana/shop', expires: new Date(NOW + 600_000).toISOString() }],
+    });
+    expect(CONNECTORS.calls).toMatchObject([{ does: 'GET /service/agents', action: 'agent_list' }]);
+    expect(decodeJwt(CONNECTORS.calls[0].jwt)).toMatchObject({ aud: 'https://connectors.flisk.si' });
+  });
+  test('it only reads', async () => {
+    const CONNECTORS = fake({});
+    for (const [m, p] of [['POST', '/api/agents'], ['DELETE', '/api/agents/a1'], ['GET', '/api/agents/a1']]) expect((await call(m, p, makeEnv({ CONNECTORS }))).status).toBe(405);
+    expect((await call('GET', '/api/agents', makeEnv({ CONNECTORS }), { anonymous: true })).status).toBe(401);
+    expect((await call('GET', '/api/agents', { ...makeEnv({ CONNECTORS }), [`FS1_KEY_${KID}`]: undefined })).status).toBe(503);
+    expect(CONNECTORS.calls).toEqual([]);
+  });
+});
+
 test('nothing is sent for a visitor, another site, an old sign-in, a wrong id or method, or without a key', async () => {
   const all = { INFERENCE: fake({}), ANALYTICS: fake({}), FLEET: fake({}) };
   const env = makeEnv(all);

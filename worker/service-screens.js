@@ -1,4 +1,4 @@
-// What the screens "AI and keys", "Visitors" and "Computers" ask the services for (docs/adr/0017). `read` looks; `create` and
+// What the screens "AI and keys", "Visitors", "Computers" and "MCP" ask the services for (docs/adr/0017 and 0021). `read` looks; `create` and
 // `remove` act, so index.ts asks for a fresh sign-in first. Each passes on only what its screen shows.
 import { analyticsDomain, parseSite, tagCounts } from './hosts.js';
 import { ServiceError, serviceCaller } from './service-call.js';
@@ -16,6 +16,8 @@ const FLEET = {
   ...words('FLEET', 'Fleet'), origin: 'https://fleet.flisk.si',
   routes: { pod_list: ['GET', '/v1/pods'], connections: ['GET', '/v1/connections'], pod_stop: ['DELETE', '/v1/pods/{id}'] },
 };
+// Read only, and Connectors allows no more (flisk-sh/connectors ADR 0170): a yes and a disconnect stay on account.flisk.si.
+const CONNECTORS = { ...words('CONNECTORS', 'Flisk Connectors'), origin: 'https://connectors.flisk.si', routes: { agent_list: ['GET', '/service/agents'] } };
 const notFound = () => new ServiceError(404, 'Not found.');
 
 /** @returns {Acts} */
@@ -88,6 +90,27 @@ export function computers(env, who, now) {
       if (!/^[\w.:~=+-]{1,200}$/.test(id) || /^\.+$/.test(id)) throw notFound();
       await call('pod_stop', { id });
       return { stopped: true };
+    },
+  };
+}
+
+// Connectors counts in seconds.
+const iso = (seconds) => (seconds ? new Date(seconds * 1000).toISOString() : null);
+
+/** @returns {Acts} */
+export function agents(env, who, now) {
+  const call = serviceCaller(CONNECTORS, env, who, now);
+  return {
+    async read() {
+      const { agents: list = [], waiting = [] } = await call('agent_list');
+      return {
+        agents: list.map((a) => ({
+          name: a.name, connectors: a.connectors, created: iso(a.created), lastUsed: iso(a.last_used), callsToday: a.calls_today,
+          // No connector: the agent asked Connectors itself, for example what it may use.
+          recent: a.recent.map(({ at, connector, action, code }) => ({ at: iso(at), connector, action, failed: code >= 400 })),
+        })),
+        waiting: waiting.map(({ connector, summary, expires }) => ({ connector, summary, expires: iso(expires) })),
+      };
     },
   };
 }

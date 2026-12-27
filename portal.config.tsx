@@ -41,6 +41,7 @@ export default definePortal({
     { path: '/keys', title: 'AI and keys', page: Choose, words: ['inference', 'model', 'token', 'ключі', 'модель', 'ші'], needsSignIn: true },
     { path: '/visitors', title: 'Visitors', page: Choose, words: ['analytics', 'traffic', 'statistics', 'відвідувачі', 'статистика'], needsSignIn: true },
     { path: '/computers', title: 'Computers', page: Choose, words: ['fleet', 'agents', 'pods', 'комп’ютери', 'агенти'], needsSignIn: true },
+    { path: '/mcp', title: 'MCP', page: lazy(() => import('./src/pages/Mcp.tsx')), words: ['agents', 'connectors', 'cabinet', 'claude', 'cursor', 'tools', 'агенти', 'кабінет', 'інструменти'], needsSignIn: true },
     { path: '/services', title: 'Other Flisk sites', page: lazy(() => import('./src/pages/Services.tsx')), words: ['products', 'catalog', 'сервіси', 'продукти'] },
     { path: '/connect', title: 'SDK and API', page: lazy(() => import('./src/pages/Connect.tsx')), words: ['code', 'keys', 'developer', 'код', 'ключі'] },
     { path: '/practice', title: 'Practice', page: lazy(() => import('./src/pages/Practice.tsx')), words: ['try', 'learn', 'sandbox', 'test', 'практика', 'спробувати'], needsSignIn: true },
