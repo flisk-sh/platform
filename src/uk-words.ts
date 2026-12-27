@@ -25,6 +25,7 @@ export const words: Record<string, string> = {
   Language: 'Мова',
   Search: 'Пошук',
   'Search {}': 'Пошук: {0}',
+  'Leave this page? What you typed is not saved.': 'Залишити цю сторінку? Введене не збережено.',
   'Command or Ctrl + K': 'Command або Ctrl + K',
   '{} menu': 'Меню {0}',
   Appearance: 'Вигляд',

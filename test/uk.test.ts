@@ -142,3 +142,7 @@ test('the language of a link holds until a language is picked on any site', () =
   expect(fromLink('uk|', 'en')).toBeUndefined();
   expect(fromLink(null, undefined)).toBeUndefined();
 });
+
+test('the question before an unsaved form is left is asked in Ukrainian', () => {
+  expect(translate('Leave this page? What you typed is not saved.')).toBe('Залишити цю сторінку? Введене не збережено.');
+});
