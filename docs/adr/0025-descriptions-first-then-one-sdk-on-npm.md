@@ -1,6 +1,6 @@
 # 0025. API descriptions first, then one SDK on npm
 
-Status: Proposed (2026-12-27). Builds on [0022](0022-every-product-has-an-api.md). When it is accepted, it replaces point 5 of [0005](0005-static-pages-and-one-file-sdk.md), "It is not on npm yet".
+Status: Accepted (2026-12-27, by the owner, on a card: "Yes, all of it"). Builds on [0022](0022-every-product-has-an-api.md). It replaces point 5 of [0005](0005-static-pages-and-one-file-sdk.md), "It is not on npm yet".
 
 ## In short
 
