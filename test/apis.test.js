@@ -1,5 +1,8 @@
 // Every product has an API or says why not (docs/adr/0022).
-import { expect, test } from 'bun:test';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { expect, spyOn, test } from 'bun:test';
 import catalog from '../src/data/catalog.json';
 import { APIS, codeOf, isExample, NO_API, requestOf } from '../src/apis.ts';
 import { SERVICES } from '../src/services.ts';
@@ -35,12 +38,26 @@ test('the samples carry the project, and the key only by its name', () => {
   expect(of('readme.flisk.si', { site: '', repo: '' }).curl).toContain('repo=oven-sh/bun');
   expect(of('search.flisk.si').curl).toBe(`curl 'https://search.flisk.si/v1/search' \\\n  -H "Authorization: Bearer $FLISK_SEARCH_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"query":"react compiler","numResults":5}'`);
 });
-test('the JavaScript sample sends the same request', async () => {
-  for (const target of [{ site: 'shop.com/en', repo: 'o/r' }, { site: "shop.com/it's", repo: '' }]) for (const a of APIS) {
-    const seen = [];
-    const fake = async (url, init = {}) => { seen.push({ url, method: init.method ?? 'GET', body: init.body && JSON.parse(init.body), auth: init.headers?.Authorization }); return new Response('{}'); };
-    await new Function('fetch', 'process', 'console', `return (async () => { ${codeOf(a, target).javascript} })()`)(fake, { env: { [a.key?.env]: 'k' } }, { log() {} });
-    expect(seen).toEqual([{ ...requestOf(a, target), auth: a.key ? 'Bearer k' : undefined }]);
+test('the JavaScript sample, saved as a file, sends the same request', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'samples-'));
+  const seen = [];
+  const quiet = spyOn(console, 'log').mockImplementation(() => {});
+  const net = spyOn(globalThis, 'fetch').mockImplementation(async (url, init = {}) => { seen.push({ url, method: init.method ?? 'GET', body: init.body && JSON.parse(init.body), auth: init.headers?.Authorization }); return new Response('{}'); });
+  const keys = APIS.flatMap((a) => (a.key ? [a.key.env] : []));
+  const before = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+  for (const k of keys) process.env[k] = 'k';
+  try {
+    for (const target of [{ site: 'shop.com/en', repo: 'o/r' }, { site: "shop.com/it's", repo: '' }]) for (const a of APIS) {
+      seen.length = 0;
+      const file = join(mkdtempSync(join(dir, 'one-')), 'sample.mjs');
+      writeFileSync(file, `${codeOf(a, target).javascript}\nexport {};\n`);
+      await import(file);
+      expect(seen).toEqual([{ ...requestOf(a, target), auth: a.key ? 'Bearer k' : undefined }]);
+    }
+  } finally {
+    net.mockRestore(); quiet.mockRestore();
+    for (const k of keys) if (before[k] === undefined) delete process.env[k]; else process.env[k] = before[k];
+    rmSync(dir, { recursive: true, force: true });
   }
 });
 test('an apostrophe in an address does not end the text for the shell', async () => {
