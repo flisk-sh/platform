@@ -20,7 +20,9 @@ Three more services are asked in your name, when you open a project or their own
 
 The MCP screen asks Flisk Connectors, in your name and only when you open it, which agents you connected: their names, what they may use, which actions they called and when, and a line about each change that waits for your yes. It does not get what the agents sent or what they got back. It passes through our server to your browser, and we keep and log none of it.
 
-**Delete my data** in the account menu removes all of it at once. It does not delete apps on Ship, keys, visitor numbers, computers or connected agents: those are kept by their own services.
+The Search screen asks Flisk Search, in your name and only when you open it, for the names of your keys, your calls of today, and your sites with their pages. When you press a button there, Search makes or revokes a key, adds a site, or reads a page again. A new key passes through our server once, to your browser. We keep and log none of it.
+
+**Delete my data** in the account menu removes all of it at once. It does not delete apps on Ship, keys, sites in Search, visitor numbers, computers or connected agents: those are kept by their own services.
 
 account.flisk.si can ask this site for a copy of your projects, or to delete them, when you ask for that there. For an hour after a deletion we remember its GitHub number, so that a mistake cannot delete many people at once.
 

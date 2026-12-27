@@ -42,7 +42,8 @@ export function serviceCaller(service, env, who, now = Date.now(), practice = nu
     if (res.ok) return data;
     // 401 is about our key, not about the person, so it must not look like "sign in again".
     if (res.status === 401) console.error(JSON.stringify({ service_refused: service.name, action }));
-    const why = data.error;
+    // Newer services say { error: { code, message, hint } } (docs/adr/0022), older ones { error: 'words' }.
+    const why = typeof data.error === 'string' ? data.error : [data.error?.message, data.error?.hint].filter(Boolean).join(' ');
     if (res.status === 401 || res.status >= 500) throw new ServiceError(502, res.status === 401 ? service.refused : why || `${service.name} did not answer. Try again.`);
     throw new ServiceError(res.status, why || `${service.name} answered ${res.status}.`, data.needs);
   };

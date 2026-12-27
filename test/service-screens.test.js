@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 import { decodeJwt } from 'jose';
 import { compare } from '../src/pages/Visitors.tsx';
 import { nextName } from '../src/pages/Keys.tsx';
+import { countsOf } from '../src/pages/Search.tsx';
 import { handle } from '../worker/index.ts';
 import { callersWithKeys, verifyServiceJwt } from '../worker/service-jwt.js';
 import { sessionCookie } from './session.js';
@@ -157,4 +158,49 @@ test('nothing is sent for a visitor, another site, an old sign-in, a wrong id or
   for (const name of ['', 'x'.repeat(41), 7]) expect((await call('POST', '/api/keys', env, { body: { name } })).status).toBe(400);
   for (const p of ['/api/keys', '/api/visitors?site=ana.dev', '/api/computers']) expect((await call('GET', p, { ...env, [`FS1_KEY_${KID}`]: undefined })).status).toBe(503);
   expect(Object.values(all).flatMap((s) => s.calls)).toEqual([]);
+});
+
+describe('Search', () => {
+  const ID = 'aB3dE6gH9jK2mN5p';
+  const table = (over = {}) => fake({
+    'GET /service/keys': { keys: [{ id: ID, name: 'Shop', last4: 'wxyz', createdAt: '2027-01-01T00:00:00Z', lastUsed: null, hash: 'never shown' }], max: 10, today: { day: '2027-01-15', calls: 3, limit: 200, left: 197 }, days: [] },
+    'GET /service/sites': { sites: [{ id: 's1', address: 'https://a.com/', state: 'proven', proof: 'ship', pages: { in: 2, waiting: 0, out: 1 } }, { id: 's2', address: 'https://b.com/', state: 'unproven', proof: null, proofs: [{ value: 'secret code' }] }], max: 10 },
+    'GET /service/sites/s1/pages': { pages: [{ url: 'https://a.com/x', title: 'X', state: 'out', reason: 'noindex', why: 'the page says noindex', readAt: null }], next: null },
+    'POST /service/sites': () => Response.json({ id: 's3', address: 'https://c.com/' }, { status: 201 }),
+    'POST /service/sites/s1/pages': () => Response.json({}, { status: 202 }),
+    'POST /service/keys': () => Response.json({ id: ID, name: 'New', key: 'search_secret' }, { status: 201 }),
+    [`DELETE /service/keys/${ID}`]: { ok: true },
+    ...over,
+  });
+  const at = (method, path, over, body) => { const SEARCH = table(over); return call(method, path, makeEnv({ SEARCH }), { body }).then((r) => ({ ...r, calls: SEARCH.calls })); };
+  test('shows keys, calls and sites, and nothing else that Search says', async () => {
+    expect((await at('GET', '/api/search')).body).toEqual({
+      keys: [{ id: ID, name: 'Shop', last4: 'wxyz', created: '2027-01-01T00:00:00Z', lastUsed: null }], max: 10, today: { calls: 3, limit: 200 },
+      sites: [{ id: 's1', address: 'https://a.com/', isProven: true, isApp: true, pages: { in: 2, waiting: 0, out: 1 } }, { id: 's2', address: 'https://b.com/', isProven: false, isApp: false, pages: null }],
+    });
+    expect((await at('GET', '/api/sites?site=s1')).body).toEqual({ pages: [{ url: 'https://a.com/x', title: 'X', state: 'out', why: 'the page says noindex' }], hasMore: false });
+    expect((await at('GET', '/api/sites?site=..%2Fkeys')).calls).toEqual([]);
+  });
+  test('without the sites a key can still be revoked', async () => {
+    const got = await at('GET', '/api/search', { 'GET /service/sites': () => new Response('x', { status: 500 }) });
+    expect([got.status, got.body.sites, got.body.keys.length]).toEqual([200, null, 1]);
+  });
+  test('each press is one action in the name of the person', async () => {
+    const made = await at('POST', '/api/search', {}, { name: ' New ' });
+    expect([made.status, made.body, made.calls[0].action, made.calls[0].body]).toEqual([201, { id: ID, name: 'New', key: 'search_secret' }, 'key_create', { name: 'New' }]);
+    expect((await at('DELETE', `/api/search/${ID}`)).calls).toMatchObject([{ action: 'key_revoke' }]);
+    expect((await at('POST', '/api/sites', {}, { url: ' c.com ' })).calls).toMatchObject([{ action: 'site_add', body: { url: 'c.com' } }]);
+    expect((await at('POST', '/api/sites', {}, { url: 'https://a.com/x', id: 's1' })).calls).toMatchObject([{ does: 'POST /service/sites/s1/pages', action: 'page_read_again', body: { url: 'https://a.com/x' } }]);
+    for (const body of [null, {}, { url: 'https://a.com/x', id: '../keys' }]) expect((await at('POST', '/api/sites', {}, body)).calls).toEqual([]);
+    expect((await call('POST', '/api/sites', makeEnv({ SEARCH: table() }), { body: { url: 'c.com' }, signedIn: NOW - 2 * DAY })).body.needs).toBe('signin');
+  });
+  test('what Search refuses comes in its own words, with what to do', async () => {
+    const no = await at('POST', '/api/sites', { 'POST /service/sites': () => Response.json({ error: { code: 'on_ship', message: 'Apps on Flisk Ship need no proof.', hint: 'Turn it on there.' } }, { status: 400 }) }, { url: 'a.flisk.sh' });
+    expect(no).toMatchObject({ status: 400, body: { error: 'Apps on Flisk Ship need no proof. Turn it on there.' } });
+  });
+  test('the numbers of a site are in words', () => {
+    const site = { id: 's', address: 'https://a.com/', isProven: true, isApp: false, pages: { in: 2, waiting: 0, out: 1 } };
+    expect(countsOf(site)).toEqual(['Pages in Search: 2', 'Left out: 1']);
+    expect(countsOf({ ...site, isProven: false, pages: null })).toEqual(['Not read yet: show first that it is yours']);
+  });
 });

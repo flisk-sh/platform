@@ -102,6 +102,11 @@ service = "fleet"
 binding = "CONNECTORS"
 service = "flisk-connectors"
 
+# The screen "Search" (docs/adr/0022): a person's keys and sites in Flisk Search.
+[[services]]
+binding = "SEARCH"
+service = "flisk-search"
+
 [[ratelimits]]
 name = "CHECK_LIMIT"
 namespace_id = "7401"

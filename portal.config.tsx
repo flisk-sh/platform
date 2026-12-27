@@ -43,6 +43,7 @@ export default definePortal({
     { path: '/visitors', title: 'Visitors', page: Choose, words: ['analytics', 'traffic', 'statistics', 'відвідувачі', 'статистика'], needsSignIn: true },
     { path: '/computers', title: 'Computers', page: Choose, words: ['fleet', 'agents', 'pods', 'комп’ютери', 'агенти'], needsSignIn: true },
     { path: '/agents', title: 'MCP', page: lazy(() => import('./src/pages/Mcp.tsx')), words: ['agents', 'connectors', 'cabinet', 'claude', 'cursor', 'tools', 'агенти', 'кабінет', 'інструменти'], needsSignIn: true },
+    { path: '/search', title: 'Search', page: lazy(() => import('./src/pages/Search.tsx')), words: ['index', 'sites', 'sitemap', 'api', 'keys', 'exa', 'пошук', 'сайти', 'індексація'], needsSignIn: true },
     { path: '/services', title: 'Other Flisk sites', page: lazy(() => import('./src/pages/Services.tsx')), words: ['products', 'catalog', 'сервіси', 'продукти'] },
     { path: '/connect', title: 'SDK and API', page: lazy(() => import('./src/pages/Connect.tsx')), words: ['code', 'keys', 'developer', 'код', 'ключі'] },
     { path: '/apis', title: 'APIs', page: lazy(() => import('./src/pages/Apis.tsx')), words: ['api', 'openapi', 'keys', 'curl', 'search', 'апі', 'ключі'] },

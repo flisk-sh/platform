@@ -84,6 +84,7 @@ Each step is its own pull request and useful alone.
 - **P0:** the `api` entry, its test, and the page `/apis` with what exists today.
 - **P1:** `/openapi.json` for Inference and Host. Games and Platform answer 404 there instead of a web page.
 - **P1:** **Keys** for more than Inference. Each service that lets Platform make keys needs a line in connectors ADR 0132, as Search does in [0171](https://github.com/flisk-sh/connectors/blob/main/docs/adr/0171-search-joins-the-signed-calls.md).
+  Built for Search: `/search` has the keys of its API and the person's sites.
 - **P2:** the products that only have a list, and Ship's reading API.
 
 ## Consequences

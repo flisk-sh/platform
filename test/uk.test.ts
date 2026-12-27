@@ -18,7 +18,7 @@ const INSIDE = /^The person works on |^Its (?:website|code): |^(?:SELECT|INSERT|
 // Answers for account.flisk.si and other services, never on a screen of the platform.
 const FOR_SERVICES = new Set(['Method not allowed.', 'Use GET or POST.', 'Use POST or DELETE.', 'Use GET or DELETE.', 'This token is not accepted here.', 'Only account.flisk.si can ask this.', 'The token does not say the GitHub id.', 'The data could not be read.', 'This token was used before.', 'Too many deletions in this hour. Try again later.', 'Not everything could be stopped or deleted. Try again.', "Copies in our provider's backups", 'They cannot be deleted one by one. They expire by themselves.', 'Links must be a list.', 'Send the fields to change.']);
 // Names of products and companies.
-const NAMES = new Set([...[...APIS, ...NO_API].map((p) => p.name), 'OpenAPI', 'JavaScript', 'Flisk Chat', 'Flisk Ship', 'Flisk Fleet', 'Citable, Link Preview, README Score, Email Score', 'Flisk Inference', 'Flisk Analytics', 'Flisk Connectors', 'Fleet', 'LinkedIn', 'YouTube', 'Instagram', 'Mastodon', 'Google Cloud', 'Vercel', 'Netlify', 'Render', 'Fly.io', 'GitHub Pages', 'Cloudflare', 'Flisk', 'Flisk Platform', 'Flisk Business', 'React', 'Next.js', 'React + API', 'Vue', 'Angular', 'AdonisJS', 'GitHub CLI', 'Ship', 'Dockerfile', 'Citable', 'Link Preview', 'README Score', 'Email Domain Score', 'Actions Pin Check', 'Still Supported', 'Ranker', 'Українська', 'English', 'Flisk {}', 'Remove {}' /* the title of an issue on GitHub */]);
+const NAMES = new Set([...[...APIS, ...NO_API].map((p) => p.name), 'OpenAPI', 'JavaScript', 'Flisk Chat', 'Flisk Search', 'Flisk Ship', 'Flisk Fleet', 'Citable, Link Preview, README Score, Email Score', 'Flisk Inference', 'Flisk Analytics', 'Flisk Connectors', 'Fleet', 'LinkedIn', 'YouTube', 'Instagram', 'Mastodon', 'Google Cloud', 'Vercel', 'Netlify', 'Render', 'Fly.io', 'GitHub Pages', 'Cloudflare', 'Flisk', 'Flisk Platform', 'Flisk Business', 'React', 'Next.js', 'React + API', 'Vue', 'Angular', 'AdonisJS', 'GitHub CLI', 'Ship', 'Dockerfile', 'Citable', 'Link Preview', 'README Score', 'Email Domain Score', 'Actions Pin Check', 'Still Supported', 'Ranker', 'Українська', 'English', 'Flisk {}', 'Remove {}' /* the title of an issue on GitHub */]);
 // Sentences that the code puts together from the pieces on the left. Each is written as a person reads it.
 const JOINED: Record<string, string[]> = {
   '{} more than in the 7 days before': ['12 more than in the 7 days before'],
@@ -33,6 +33,9 @@ const JOINED: Record<string, string[]> = {
   'Going online': ['Going online…', 'going online…'],
   'Step {} of {}: {}. It takes a few minutes, and goes on when you leave this page.': ['Step 2 of 4: getting the code. It takes a few minutes, and goes on when you leave this page.'],
   '{} of {}{}': ['1 of 4 done', '1 of 4'],
+  'Pages in Search: {}': ['Pages in Search: 2'],
+  'Waiting: {}': ['Waiting: 1'],
+  'Left out: {}': ['Left out: 3'],
   '{} of 100': ['85 of 100'],
   'More services ({})': ['More services (7)'],
   'Answered in {} ms{}.': ['Answered in 90 ms.', 'Answered in 90 ms, from Vercel.', 'Answered in 90 ms. Checked at 14:05.', 'Answered in 90 ms. Checking…', 'Answered in 90 ms, from Vercel. Checked at 14:05.'],

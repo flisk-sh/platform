@@ -1,4 +1,4 @@
-// What the screens "AI and keys", "Visitors", "Computers" and "MCP" ask the services for (docs/adr/0017 and 0021). `read` looks; `create` and
+// What the screens "AI and keys", "Visitors", "Computers", "MCP" and "Search" ask the services for (docs/adr/0017, 0021 and 0022). `read` looks; `create` and
 // `remove` act, so index.ts asks for a fresh sign-in first. Each passes on only what its screen shows.
 import { analyticsDomain, parseSite, tagCounts } from './hosts.js';
 import { ServiceError, serviceCaller } from './service-call.js';
@@ -18,7 +18,21 @@ const FLEET = {
 };
 // Read only, and Connectors allows no more (flisk-sh/connectors ADR 0170): a yes and a disconnect stay on account.flisk.si.
 const CONNECTORS = { ...words('CONNECTORS', 'Flisk Connectors'), origin: 'https://connectors.flisk.si', routes: { agent_list: ['GET', '/service/agents'] } };
+// Proving that a site is yours, and taking out a site or a page, stay on search.flisk.si (flisk-sh/connectors ADR 0171).
+const SEARCH = {
+  ...words('SEARCH', 'Flisk Search'), origin: 'https://search.flisk.si',
+  routes: {
+    key_list: ['GET', '/service/keys'], key_create: ['POST', '/service/keys'], key_revoke: ['DELETE', '/service/keys/{id}'],
+    site_list: ['GET', '/service/sites'], site_add: ['POST', '/service/sites'], page_list: ['GET', '/service/sites/{id}/pages'], page_read_again: ['POST', '/service/sites/{id}/pages'],
+  },
+};
 const notFound = () => new ServiceError(404, 'Not found.');
+
+const keyName = (body) => {
+  const name = typeof body?.name === 'string' ? body.name.trim() : '';
+  if (!name || name.length > 40) throw new ServiceError(400, 'Give the key a name of at most 40 characters.');
+  return name;
+};
 
 /** @returns {Acts} */
 export function keys(env, who, now) {
@@ -33,9 +47,7 @@ export function keys(env, who, now) {
       };
     },
     async create({ body }) {
-      const name = typeof body?.name === 'string' ? body.name.trim() : '';
-      if (!name || name.length > 40) throw new ServiceError(400, 'Give the key a name of at most 40 characters.');
-      const made = await call('key_create', { body: { name } });
+      const made = await call('key_create', { body: { name: keyName(body) } });
       return { id: made.id, name: made.name, key: made.key };
     },
     async remove({ id }) {
@@ -111,6 +123,54 @@ export function agents(env, who, now) {
         })),
         waiting: waiting.map(({ connector, summary, expires }) => ({ connector, summary, expires: iso(expires) })),
       };
+    },
+  };
+}
+
+const SITE_ID = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** Keys of the Search API, and the person's sites in its index. @returns {Acts} */
+export function search(env, who, now) {
+  const call = serviceCaller(SEARCH, env, who, now);
+  return {
+    async read() {
+      // Without the sites a key can still be revoked.
+      const [{ keys: list, max, today }, mine] = await Promise.all([call('key_list'), call('site_list').catch(() => null)]);
+      return {
+        keys: list.map(({ id, name, last4, createdAt, lastUsed }) => ({ id, name, last4, created: createdAt, lastUsed })),
+        max,
+        today: { calls: today.calls, limit: today.limit },
+        sites: mine && mine.sites.map(({ id, address, state, proof, pages }) => ({ id, address, isProven: state === 'proven', isApp: proof === 'ship', pages: pages ?? null })),
+      };
+    },
+    async create({ body }) {
+      const made = await call('key_create', { body: { name: keyName(body) } });
+      return { id: made.id, name: made.name, key: made.key };
+    },
+    async remove({ id }) {
+      if (!/^[A-Za-z0-9]{16}$/.test(id)) throw notFound();
+      await call('key_revoke', { id });
+      return { removed: true };
+    },
+  };
+}
+
+/** The pages of one site, named by `site`. Adding a site, or with its `id` having one page read again. @returns {Acts} */
+export function sites(env, who, now) {
+  const call = serviceCaller(SEARCH, env, who, now);
+  return {
+    async read({ site }) {
+      if (!SITE_ID.test(site ?? '')) throw notFound();
+      const { pages, next } = await call('page_list', { id: site ?? '' });
+      return { pages: pages.map(({ url, title, state, why }) => ({ url, title, state, why })), hasMore: Boolean(next) };
+    },
+    async create({ body }) {
+      const url = typeof body?.url === 'string' ? body.url.trim() : '';
+      if (!url || url.length > (body.id === undefined ? 500 : 4000)) throw new ServiceError(400, 'That does not look like a public website address.');
+      if (body.id === undefined) return { id: (await call('site_add', { body: { url } })).id };
+      if (typeof body.id !== 'string' || !SITE_ID.test(body.id)) throw notFound();
+      await call('page_read_again', { id: body.id, body: { url } });
+      return { asked: true };
     },
   };
 }

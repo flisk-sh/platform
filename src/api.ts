@@ -89,6 +89,14 @@ export interface KeysAnswer { keys: AiKey[]; /** null: the numbers could not be 
 export const createKey = (name: string) => call<{ id: string; name: string; /** Shown once, and kept nowhere. */ key: string }>('/api/keys', { method: 'POST', body: { name } });
 export const removeKey = (id: string) => call<{ removed: true }>(`/api/keys/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
+export interface SearchSite { id: string; address: string; isProven: boolean; /** It comes from Flisk Ship. */ isApp: boolean; pages: { in: number; waiting: number; out: number } | null }
+export interface SearchAnswer { keys: { id: string; name: string; last4: string; created: string; lastUsed: string | null }[]; max: number; today: { calls: number; limit: number }; /** null: they could not be read. */ sites: SearchSite[] | null }
+export interface SitePages { pages: { url: string; title: string; state: 'in' | 'waiting' | 'out'; /** Why it is out, in words. */ why: string | null }[]; hasMore: boolean }
+export const createSearchKey = (name: string) => call<{ id: string; name: string; /** Shown once, and kept nowhere. */ key: string }>('/api/search', { method: 'POST', body: { name } });
+export const removeSearchKey = (id: string) => call<{ removed: true }>(`/api/search/${encodeURIComponent(id)}`, { method: 'DELETE' });
+export const addSite = (url: string) => call<{ id: string }>('/api/sites', { method: 'POST', body: { url } });
+export const readAgain = (id: string, url: string) => call<{ asked: true }>('/api/sites', { method: 'POST', body: { id, url } });
+
 interface Top { name: string; visitors: number }
 export interface VisitorsAnswer { domain: string; /** null: this person has not added the website in Analytics. */ stats: { visitors: number; before: number | null; series: { day: string; visitors: number }[]; pages: Top[]; channels: Top[] } | null }
 
