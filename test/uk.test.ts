@@ -62,7 +62,7 @@ const JOINED: Record<string, string[]> = {
 const isUkrainian = (text: string) => { const to = translate(text); return to !== undefined && /\p{Script=Cyrillic}/u.test(to); };
 
 test('every text a person can read has its Ukrainian in src/uk-words.ts', () => {
-  const missing = [...allTexts()].filter(([t]) => !INSIDE.test(t) && !FOR_SERVICES.has(t) && !FOR_TRACES.has(t) && !NAMES.has(t))
+  const missing = [...allTexts()].filter(([t, file]) => file !== 'kit/server/trace.js' /* rows for Traces and browser messages, never shown */ && !INSIDE.test(t) && !FOR_SERVICES.has(t) && !FOR_TRACES.has(t) && !NAMES.has(t))
     .filter(([t]) => !(JOINED[t] ?? [t.replaceAll('{}', 'x-1')]).every(isUkrainian)).map(([t, file]) => `${file}: ${t}`);
   expect(missing).toEqual([]);
 });
