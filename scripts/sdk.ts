@@ -11,7 +11,7 @@ import ts from 'typescript';
 const ROOT = join(import.meta.dir, '..');
 const API = join(ROOT, 'sdk/api'), TYPES = join(ROOT, 'sdk/types'), DIST = join(ROOT, 'sdk/dist');
 const HEAD = '// Made by "bun run sdk" from the description in sdk/api/. Do not edit it.\n';
-export const PRODUCTS = readdirSync(API).map((f) => f.replace('.json', '')).sort();
+export const PRODUCTS = readdirSync(API).map((f) => f.replace('.json', '')).sort((a, b) => a.localeCompare(b));
 // Programs may read /api/ on Tools, and only a browser its other addresses.
 const addressOf = (name: string) => `https://${name}.flisk.si/${name === 'tools' ? 'api/' : ''}openapi.json`;
 const pretty = (text: string) => `${JSON.stringify(JSON.parse(text), null, 2)}\n`;

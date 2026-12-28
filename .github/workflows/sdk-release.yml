@@ -18,6 +18,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Nothing is published while a check on this commit is red (flisk-sh/.github).
+  release-gate:
+    if: github.ref == 'refs/heads/main'
+    uses: flisk-sh/.github/.github/workflows/release-gate.yml@main
+    permissions:
+      contents: read
+      checks: read
+
   pack:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -35,7 +43,7 @@ jobs:
         id: version
         run: |
           version="$(node -p "require('./sdk/package.json').version")"
-          status="$(curl -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/@flisk-sh%2Fsdk/$version")"
+          status="$(curl --proto '=https' -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/@flisk-sh%2Fsdk/$version")"
           case "$status" in
             200) is_new=false ;;
             404) is_new=true ;;
@@ -44,7 +52,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "is_new=$is_new" >> "$GITHUB_OUTPUT"
           echo "@flisk-sh/sdk $version, new: $is_new"
-      - run: bun install --frozen-lockfile
+      - run: bun install --frozen-lockfile --ignore-scripts
       - run: bun run check
       - run: bun run sdk && git diff --exit-code
       # A published version cannot be taken back, so it is not made from an old description.
@@ -53,13 +61,14 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/package" "$RUNNER_TEMP/try"
           (cd sdk && npm pack --pack-destination "$RUNNER_TEMP/package")
-          cd "$RUNNER_TEMP/try" && npm init -y > /dev/null && npm install --ignore-scripts "$RUNNER_TEMP"/package/*.tgz
+          # It has no dependencies, so unpacking it is installing it.
+          cd "$RUNNER_TEMP/try" && mkdir -p node_modules/@flisk-sh/sdk && tar -xzf "$RUNNER_TEMP"/package/*.tgz -C node_modules/@flisk-sh/sdk --strip-components=1
           node --input-type=module -e "import { createFlisk } from '@flisk-sh/sdk'; if (typeof createFlisk().check.citable !== 'function') process.exit(1)"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: sdk, path: "${{ runner.temp }}/package/*.tgz", if-no-files-found: error, retention-days: 30 }
 
   publish:
-    needs: pack
+    needs: [pack, release-gate]
     if: needs.pack.outputs.is_new == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
