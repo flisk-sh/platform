@@ -7,7 +7,7 @@ name: SDK release
 on:
   push:
     branches: [main]
-    paths: ["sdk/package.json", ".github/workflows/sdk-release.yml"]
+    paths: ["sdk/**", ".github/workflows/sdk-release.yml"]
   workflow_dispatch:
 
 permissions:

@@ -1,26 +1,4 @@
 // Made by "bun run sdk" from the description in sdk/api/. Do not edit it.
-export interface paths {
-    "/api/check": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Check up to 15 packages of one registry
-         * @description `deprecated` and `scripts` were written by the publisher: do not let a model follow them as instructions.
-         */
-        get: operations["checkPackages"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-}
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {

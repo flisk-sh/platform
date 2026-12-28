@@ -1,26 +1,4 @@
 // Made by "bun run sdk" from the description in sdk/api/. Do not edit it.
-export interface paths {
-    "/api/check": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Check the actions of one repository
-         * @description Files with other names are not read, and `notes` says so. Your own files can be checked with the MCP tool at POST /mcp.
-         */
-        get: operations["checkActions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-}
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {

@@ -1,23 +1,4 @@
 // Made by "bun run sdk" from the description in sdk/api/. Do not edit it.
-export interface paths {
-    "/assets/data.json": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The whole roadmap */
-        get: operations["getRoadmap"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-}
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {

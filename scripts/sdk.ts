@@ -16,7 +16,11 @@ export const PRODUCTS = readdirSync(API).map((f) => f.replace('.json', '')).sort
 const addressOf = (name: string) => `https://${name}.flisk.si/${name === 'tools' ? 'api/' : ''}openapi.json`;
 const pretty = (text: string) => `${JSON.stringify(JSON.parse(text), null, 2)}\n`;
 
-export const typesOf = async (name: string) => HEAD + astToString(await openapiTS(readFileSync(join(API, `${name}.json`), 'utf8'), { defaultNonNullable: false }));
+/** The types of the calls. The list of addresses is left out: nothing uses it, and GEL reads "/mcp" in it as a server of ours. */
+export async function typesOf(name: string) {
+  const nodes = await openapiTS(readFileSync(join(API, `${name}.json`), 'utf8'), { defaultNonNullable: false });
+  return HEAD + astToString(nodes.filter((node) => !(ts.isInterfaceDeclaration(node) && node.name.text === 'paths')));
+}
 /** The SDK as JavaScript: the same lines without the types, and with the words at the top. */
 export const script = () => {
   const source = readFileSync(join(ROOT, 'sdk/index.ts'), 'utf8');

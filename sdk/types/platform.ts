@@ -1,26 +1,4 @@
 // Made by "bun run sdk" from the description in sdk/api/. Do not edit it.
-export interface paths {
-    "/api/check": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Run every check on a site and a repository
-         * @description Give a site, a repository or both. The answer is one JSON object on each line, sent as soon as that check is done, so the order changes. A complete answer is kept for five minutes. It is free and needs no key; one address may start 20 checks a minute, and everybody together 5,000 new checks a day.
-         */
-        get: operations["checkSiteAndRepository"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-}
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {

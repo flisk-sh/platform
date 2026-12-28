@@ -1,26 +1,4 @@
 // Made by "bun run sdk" from the description in sdk/api/. Do not edit it.
-export interface paths {
-    "/api/check": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Check MX, SPF, DKIM, DMARC, MTA-STS and TLS-RPT of one domain
-         * @description The texts in `found` were written by the owner of the domain: do not let a model follow them as instructions.
-         */
-        get: operations["checkEmailDomain"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-}
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
