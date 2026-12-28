@@ -90,6 +90,10 @@ test('its page on npm names every part and call', () => {
   for (const name of Object.keys(USES)) for (const word of name.split('.')) expect([name, page.includes(`\`${word}`) || page.includes(`.${word}\``)]).toEqual([name, true]);
 });
 
+test('the types carry no list of addresses, so no guard reads them as a server', () => {
+  for (const name of PRODUCTS) expect([name, /interface paths|["'`]\/mcp["'`]/.test(read(`sdk/types/${name}.ts`))]).toEqual([name, false]);
+});
+
 test('the types and sdk.js are made from what is here: bun run sdk', async () => {
   for (const name of PRODUCTS) expect([name, read(`sdk/types/${name}.ts`) === (await typesOf(name))]).toEqual([name, true]);
   expect(read('public/sdk.js') === script()).toBe(true);
