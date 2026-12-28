@@ -121,6 +121,10 @@
                   "category": {
                     "type": "string",
                     "description": "An id from /v1/categories."
+                  },
+                  "ownAdManager": {
+                    "type": "boolean",
+                    "description": "True when you place ads yourself and cannot paste our HTML."
                   }
                 },
                 "required": [
@@ -487,6 +491,16 @@
               }
             }
           },
+          "400": {
+            "description": "The request is wrong. The message says how.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "401": {
             "description": "No key, or a key that does not work.",
             "content": {
@@ -540,6 +554,23 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "page": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Only with ownAdManager: the page that shows our card, on the host of the site."
+                  }
+                }
               }
             }
           }
@@ -783,6 +814,64 @@
                 "note"
               ]
             }
+          },
+          "ownAdManager": {
+            "type": "boolean"
+          },
+          "page": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "With ownAdManager: the page that shows our card."
+          },
+          "materials": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "button": {
+                    "type": "string"
+                  },
+                  "link": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "pictures": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "width": {
+                          "type": "integer"
+                        },
+                        "height": {
+                          "type": "integer"
+                        },
+                        "url": {
+                          "type": "string",
+                          "format": "uri"
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "title",
+                  "button",
+                  "link",
+                  "pictures"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "With ownAdManager: our card for your ad manager."
           }
         },
         "required": [
@@ -799,7 +888,10 @@
           "keywords",
           "keywordChoices",
           "snippet",
-          "checks"
+          "checks",
+          "ownAdManager",
+          "page",
+          "materials"
         ]
       }
     }

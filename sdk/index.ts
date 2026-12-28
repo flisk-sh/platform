@@ -337,8 +337,8 @@ export function createFlisk({ fetch: fetchFn = (url, init) => globalThis.fetch(u
         add: ({ signal, ...body }: Body<Partners['addSite']> & Signal) => partners<Partners['addSite']>('/sites', { method: 'POST', body, signal }),
         /** The card waits until a person at Flisk says yes. */
         saveCard: async (site: string, card: Body<Partners['saveCard']>, { signal }: Signal = {}) => partners<Partners['saveCard']>(`/sites/${id(site)}/card`, { method: 'POST', body: card, signal }),
-        /** Looks for our card on the page. */
-        check: async (site: string, { signal }: Signal = {}) => partners<Partners['checkSite']>(`/sites/${id(site)}/check`, { method: 'POST', signal }),
+        /** Looks for our card on the page. With `ownAdManager`, `page` is the page that shows it. */
+        check: async (site: string, { signal, ...body }: Body<Partners['checkSite']> & Signal = {}) => partners<Partners['checkSite']>(`/sites/${id(site)}/check`, { method: 'POST', body: body.page ? body : undefined, signal }),
       },
     },
     /** Whole lists, each one file. No key. */

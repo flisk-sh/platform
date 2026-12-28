@@ -58,6 +58,25 @@ export interface components {
                 found: boolean;
                 note: string;
             }[];
+            ownAdManager: boolean;
+            /**
+             * Format: uri
+             * @description With ownAdManager: the page that shows our card.
+             */
+            page: string | null;
+            /** @description With ownAdManager: our card for your ad manager. */
+            materials: {
+                title: string;
+                button: string;
+                /** Format: uri */
+                link: string;
+                pictures: {
+                    width?: number;
+                    height?: number;
+                    /** Format: uri */
+                    url?: string;
+                }[];
+            } | null;
         };
     };
     responses: never;
@@ -156,6 +175,8 @@ export interface operations {
                     url: string;
                     /** @description An id from /v1/categories. */
                     category: string;
+                    /** @description True when you place ads yourself and cannot paste our HTML. */
+                    ownAdManager?: boolean;
                 };
             };
         };
@@ -390,7 +411,17 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uri
+                     * @description Only with ownAdManager: the page that shows our card, on the host of the site.
+                     */
+                    page?: string;
+                };
+            };
+        };
         responses: {
             /** @description The site; `checks` has what was found. */
             200: {
@@ -399,6 +430,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Site"];
+                };
+            };
+            /** @description The request is wrong. The message says how. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
             /** @description No key, or a key that does not work. */
