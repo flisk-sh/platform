@@ -24,6 +24,8 @@ export const words: Record<string, string> = {
   More: 'Ще',
   Language: 'Мова',
   Search: 'Пошук',
+  'Search or jump to': 'Знайти або перейти',
+  'All projects': 'Усі проєкти',
   Settings: 'Налаштування',
   'Developer tools': 'Інструменти розробника',
   '{}% left': 'Ще {0}%',

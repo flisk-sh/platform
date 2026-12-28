@@ -128,6 +128,7 @@ export function useLive(): Live {
     const known = !isAsking && (!open || projects?.some((p) => p.id === open.id)) ? id : undefined;
     return ({
     ...withSaid(live, known, known === undefined ? undefined : said[known]),
+    scope: live.scope && { ...live.scope, all: { label: 'All projects', to: '/' } },
     settings: [{ label: otherLanguage.label, icon: LanguageIcon, onClick: () => go(to) }],
     find: [...(projects ?? []).map((p) => ({ id: p.id, label: p.name, group: 'Projects', to: `/p/${p.id}`, icon: FolderIcon, words: [p.site, p.repo] })), ...services],
     account: [{ label: 'Delete my data…', icon: TrashIcon, variant: 'destructive', onClick: askDelete }],
