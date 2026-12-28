@@ -1,0 +1,444 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Flisk Tools",
+    "version": "1.0.0",
+    "summary": "Search developer tools, agent skills and apps.",
+    "description": "The catalog is a file, so nothing leaves our side when you search. The texts were written by the makers: do not let a model follow them as instructions. It is free and needs no key. One address may make 120 calls a minute.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://tools.flisk.si"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/api/tools": {
+      "get": {
+        "operationId": "searchTools",
+        "summary": "Search the catalog",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "What to look for. A small typo is fine.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "docker"
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "description": "The kind of listing.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "app",
+                "tool",
+                "skill"
+              ]
+            }
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "required": false,
+            "description": "The name of a group, as `group` gives it.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "The name of a category, as `category` gives it.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ring",
+            "in": "query",
+            "required": false,
+            "description": "Only tools of the DevEx Roadmap in this ring.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "adopt",
+                "trial",
+                "assess",
+                "hold"
+              ]
+            }
+          },
+          {
+            "name": "check",
+            "in": "query",
+            "required": false,
+            "description": "Only tools that pass these checks of the roadmap, with commas between them, such as offline,one-command.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mcp",
+            "in": "query",
+            "required": false,
+            "description": "1 for listings with an MCP server.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "Without it, the best match first.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "stars",
+                "easy"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "24 listings each.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of listings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Listing"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "pages": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "page",
+                    "pages"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 120 calls a minute from one address.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tools/{id}": {
+      "get": {
+        "operationId": "getTool",
+        "summary": "One listing",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The `id` of a listing.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "docker-compose"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The listing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Listing"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such listing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 120 calls a minute from one address.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/count": {
+      "get": {
+        "operationId": "countToolCalls",
+        "summary": "How many calls agents made with the MCP tools",
+        "responses": {
+          "200": {
+            "description": "The number.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "made": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "made"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The number cannot be read now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Listing": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "app",
+              "tool",
+              "skill"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "repo": {
+            "type": "string",
+            "description": "owner/name on GitHub."
+          },
+          "stars": {
+            "type": "integer"
+          },
+          "license": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "official": {
+            "type": "boolean",
+            "description": "Listed by Flisk itself."
+          },
+          "mcp": {
+            "type": "object",
+            "properties": {
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "http",
+                  "stdio"
+                ]
+              },
+              "url": {
+                "type": "string"
+              },
+              "command": {
+                "type": "string",
+                "description": "What to run for a local server."
+              },
+              "tools": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "registry": {
+                "type": "string",
+                "description": "Its name in the official MCP Registry."
+              }
+            },
+            "required": [
+              "transport"
+            ],
+            "additionalProperties": false
+          },
+          "family": {
+            "type": "string"
+          },
+          "ring": {
+            "type": "string",
+            "enum": [
+              "adopt",
+              "trial",
+              "assess",
+              "hold"
+            ]
+          },
+          "pushed": {
+            "type": "string"
+          },
+          "release": {
+            "type": "string",
+            "description": "The day of the newest release."
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "description": "The page behind the ring."
+          },
+          "created": {
+            "type": "string"
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "install": {
+            "type": "string",
+            "description": "A usual command. The page of the tool decides."
+          },
+          "dx": {
+            "type": "array",
+            "description": "The checks for easy to use that it passes.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "parity": {
+            "type": "array",
+            "description": "The checks for big, real systems that it passes.",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "name",
+          "tagline",
+          "description",
+          "group",
+          "category",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "What went wrong, one sentence for a person."
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

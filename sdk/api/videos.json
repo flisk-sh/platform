@@ -1,0 +1,357 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Flisk Videos",
+    "version": "1.0.0",
+    "summary": "Search open video sources.",
+    "description": "Videos from PeerTube servers we follow, collections of the Internet Archive and films on Vimeo. It is free and needs no key. An answer that is not kept yet counts: one address may ask for 1,000 of them a day, and everybody together for 20,000.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://videos.flisk.si"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/api/search": {
+      "get": {
+        "operationId": "searchVideos",
+        "summary": "Find videos",
+        "description": "YouTube is on our pages but not in the API.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "What to look for.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "example": "cats"
+          },
+          {
+            "name": "src",
+            "in": "query",
+            "required": false,
+            "description": "One source, or all.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "peertube",
+                "archive",
+                "vimeo"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "name": "dur",
+            "in": "query",
+            "required": false,
+            "description": "How long the video is.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "short",
+                "medium",
+                "long"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "1 to 50.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The videos. When one source failed, `sources` says so and the others are still here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "q": {
+                      "type": "string"
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Video"
+                      }
+                    },
+                    "hasMore": {
+                      "type": "boolean"
+                    },
+                    "sources": {
+                      "type": "object",
+                      "properties": {
+                        "peertube": {
+                          "type": "string",
+                          "description": "failed means that the source did not answer, skipped that it was not asked.",
+                          "enum": [
+                            "ok",
+                            "failed",
+                            "skipped"
+                          ]
+                        },
+                        "archive": {
+                          "type": "string",
+                          "description": "failed means that the source did not answer, skipped that it was not asked.",
+                          "enum": [
+                            "ok",
+                            "failed",
+                            "skipped"
+                          ]
+                        },
+                        "vimeo": {
+                          "type": "string",
+                          "description": "failed means that the source did not answer, skipped that it was not asked.",
+                          "enum": [
+                            "ok",
+                            "failed",
+                            "skipped"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "peertube",
+                        "archive",
+                        "vimeo"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "q",
+                    "page",
+                    "results",
+                    "hasMore",
+                    "sources"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "q is missing, or a filter has a value that does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The limit of the day is reached, for this address or for everybody.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "No source answered.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "q": {
+                      "type": "string"
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Video"
+                      }
+                    },
+                    "hasMore": {
+                      "type": "boolean"
+                    },
+                    "sources": {
+                      "type": "object",
+                      "properties": {
+                        "peertube": {
+                          "type": "string",
+                          "description": "failed means that the source did not answer, skipped that it was not asked.",
+                          "enum": [
+                            "ok",
+                            "failed",
+                            "skipped"
+                          ]
+                        },
+                        "archive": {
+                          "type": "string",
+                          "description": "failed means that the source did not answer, skipped that it was not asked.",
+                          "enum": [
+                            "ok",
+                            "failed",
+                            "skipped"
+                          ]
+                        },
+                        "vimeo": {
+                          "type": "string",
+                          "description": "failed means that the source did not answer, skipped that it was not asked.",
+                          "enum": [
+                            "ok",
+                            "failed",
+                            "skipped"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "peertube",
+                        "archive",
+                        "vimeo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "q",
+                    "page",
+                    "results",
+                    "hasMore",
+                    "sources",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Video": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "src": {
+            "type": "string",
+            "enum": [
+              "peertube",
+              "archive",
+              "vimeo",
+              "ccc"
+            ]
+          },
+          "host": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "channel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "thumbnail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "duration": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Seconds."
+          },
+          "views": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "published": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A date in ISO 8601."
+          },
+          "url": {
+            "type": "string",
+            "description": "The video at its source."
+          },
+          "watch": {
+            "type": "string",
+            "description": "The video on Flisk Videos."
+          }
+        },
+        "required": [
+          "id",
+          "src",
+          "host",
+          "title",
+          "channel",
+          "thumbnail",
+          "duration",
+          "views",
+          "published",
+          "url",
+          "watch"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "What went wrong, one sentence for a person."
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

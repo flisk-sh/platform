@@ -19,6 +19,7 @@
     "test": "bun test test",
     "check": "bun run lint && bun run typecheck && bun run test && bun run build",
     "kit": "bun scripts/kit.ts",
+    "sdk": "bun scripts/sdk.ts",
     "preview": "bun --bun vite preview",
     "sync": "bun scripts/sync-content.mjs"
   },
@@ -41,6 +42,7 @@
     "@vitejs/plugin-react": "6.3.1",
     "eslint": "10.17.0",
     "eslint-plugin-react-hooks": "7.1.1",
+    "openapi-typescript": "7.13.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0",
     "vite": "8.4.4"

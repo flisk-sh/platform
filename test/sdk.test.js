@@ -60,3 +60,55 @@ test('in a page: keys are refused, events go to the analytics tag', () => {
   expect(createFlisk().track('signup')).toBe(true);
   expect(seen).toEqual(['signup']);
 });
+test('text, lines of JSON and the seconds to wait are read', async () => {
+  const flisk = (body, status) => createFlisk({ fetch: fake(body, status).fetch });
+  expect(await flisk('<svg/>').drawings.svg('o/r')).toBe('<svg/>');
+  expect(await flisk('{"check":"site"}\n{"check":"mail"}\n').check.all({ site: 'a.com' })).toEqual([{ check: 'site' }, { check: 'mail' }]);
+  const busy = async () => Response.json({ error: 'Too many today.', code: 'daily_limit' }, { status: 429, headers: { 'retry-after': '90' } });
+  expect(await createFlisk({ fetch: busy }).library.find('x').catch((e) => e)).toMatchObject({ message: 'Too many today.', code: 'daily_limit', status: 429, retryAfter: 90 });
+});
+test('options go in the address: true is 1, and what is not set stays out', async () => {
+  const f = fake({});
+  const flisk = createFlisk({ fetch: f.fetch });
+  await flisk.check.citable('https://a.com/?b=1&c=2', { fresh: true });
+  await flisk.check.linkPreview('https://a.com', { fresh: false });
+  await flisk.drawings.svg('o/r?x');
+  expect(f.calls.map((c) => c.url)).toEqual(['https://citable.flisk.si/api/check?fresh=1&url=https%3A%2F%2Fa.com%2F%3Fb%3D1%26c%3D2', 'https://link-preview.flisk.si/api/check?url=https%3A%2F%2Fa.com', 'https://gardener.flisk.si/o/r%3Fx.svg?wait=1']);
+});
+test('a web worker refuses every key too, also one of a product that joins later', () => {
+  const { WorkerGlobalScope: scope, location } = globalThis;
+  const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+  try {
+    set('WorkerGlobalScope', class {});
+    expect(() => createFlisk({ hostKey: 'k' })).not.toThrow(); // a Worker at Cloudflare has no location
+    set('location', { href: 'https://a.com/worker.js' });
+    for (const name of ['inferenceKey', 'fleetKey', 'searchKey', 'hostKey', 'analyticsKey', 'laterKey']) expect(() => createFlisk({ [name]: 'k' })).toThrow('Keep Flisk keys on your server');
+    expect(() => createFlisk({ fetch })).not.toThrow();
+  } finally {
+    for (const [name, value] of [['WorkerGlobalScope', scope], ['location', location]]) if (value === undefined) delete globalThis[name]; else set(name, value);
+  }
+});
+test('a signal stops the calls of a pod, and is not sent as a part of them', async () => {
+  const f = fake({});
+  const flisk = createFlisk({ fleetKey: 'k', fetch: f.fetch });
+  const signal = AbortSignal.timeout(10_000);
+  await flisk.pods.start({ cpu: 1, ram: 1, signal });
+  await flisk.pods.run('p', 'ls', { signal });
+  await flisk.pods.stop('p', { signal });
+  expect(f.calls.map((c) => c.signal === signal)).toEqual([true, true, true]);
+  expect(f.calls.map((c) => c.body)).toEqual(['{"cpu":1,"ram":1}', '{"command":"ls"}', undefined]);
+});
+test('an id that would lead to another address is refused, before any request', async () => {
+  const f = fake({});
+  const flisk = createFlisk({ fleetKey: 'k', fetch: f.fetch });
+  for (const bad of ['', '.', '..']) {
+    expect((await flisk.pods.stop(bad).catch((e) => e)).code).toBe('bad_id');
+    expect((await flisk.tools.get(bad).catch((e) => e)).code).toBe('bad_id');
+  }
+  expect((await flisk.drawings.svg('../x').catch((e) => e)).code).toBe('bad_id');
+  expect(f.calls).toHaveLength(0);
+});
+test('lines that end too early are a FliskError', async () => {
+  const e = await createFlisk({ fetch: fake('{"a":1}\n{"b', 200).fetch }).check.all({ site: 'a.com' }).catch((x) => x);
+  expect([e instanceof FliskError, e.code]).toEqual([true, 'bad_answer']);
+});

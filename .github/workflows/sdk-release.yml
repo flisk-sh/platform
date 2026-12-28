@@ -1,0 +1,82 @@
+# Publishes @flisk-sh/sdk to npm when main has a version that npm does not have (docs/adr/0025).
+# The checks and the package are made in a job without the token. The other job only sends the finished file.
+# NPM_TOKEN: an organization secret, given to this repository by flisk-sh/secrets. After the first version, set up trusted publishing on
+# npmjs.com (flisk-sh/platform, sdk-release.yml) and take the token out of here.
+name: SDK release
+
+on:
+  push:
+    branches: [main]
+    paths: ["sdk/package.json", ".github/workflows/sdk-release.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sdk-release
+  cancel-in-progress: false
+
+jobs:
+  pack:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      is_new: ${{ steps.version.outputs.is_new }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - name: Is this version new?
+        id: version
+        run: |
+          version="$(node -p "require('./sdk/package.json').version")"
+          status="$(curl -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/@flisk-sh%2Fsdk/$version")"
+          case "$status" in
+            200) is_new=false ;;
+            404) is_new=true ;;
+            *) echo "::error::npm answered $status"; exit 1 ;;
+          esac
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "is_new=$is_new" >> "$GITHUB_OUTPUT"
+          echo "@flisk-sh/sdk $version, new: $is_new"
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run sdk && git diff --exit-code
+      # A published version cannot be taken back, so it is not made from an old description.
+      - run: bun run sdk check
+      - name: Install the package as a person would
+        run: |
+          mkdir -p "$RUNNER_TEMP/package" "$RUNNER_TEMP/try"
+          (cd sdk && npm pack --pack-destination "$RUNNER_TEMP/package")
+          cd "$RUNNER_TEMP/try" && npm init -y > /dev/null && npm install --ignore-scripts "$RUNNER_TEMP"/package/*.tgz
+          node --input-type=module -e "import { createFlisk } from '@flisk-sh/sdk'; if (typeof createFlisk().check.citable !== 'function') process.exit(1)"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: sdk, path: "${{ runner.temp }}/package/*.tgz", if-no-files-found: error, retention-days: 30 }
+
+  publish:
+    needs: pack
+    if: needs.pack.outputs.is_new == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # npm's proof of where the package was built
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: sdk, path: package }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, registry-url: "https://registry.npmjs.org" }
+      - name: Publish
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          # A line break at the end of a stored token makes npm refuse it.
+          NODE_AUTH_TOKEN="$(printf '%s' "$NPM_TOKEN" | tr -d '[:space:]')"
+          [ -n "$NODE_AUTH_TOKEN" ] || { echo "::error::NPM_TOKEN is not here yet. flisk-sh/secrets gives it in its next scheduled run. Then run this job again."; exit 1; }
+          export NODE_AUTH_TOKEN
+          npm publish ./package/*.tgz --access public --provenance

@@ -1,0 +1,712 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Flisk Ranker",
+    "version": "1.0.0",
+    "summary": "Products ranked by the stars they gain on GitHub.",
+    "description": "It is free and needs no key. The numbers change about once an hour, and answers are kept for up to 10 minutes.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://ranker.flisk.si"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/api/trending": {
+      "get": {
+        "operationId": "listTrending",
+        "summary": "The 100 products that gained the most stars",
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "description": "The days that the gain covers.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "daily",
+                "weekly",
+                "monthly",
+                "yearly"
+              ],
+              "default": "daily"
+            }
+          },
+          {
+            "name": "awesome",
+            "in": "query",
+            "required": false,
+            "description": "`1` also ranks lists of links, such as awesome-python.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Best first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Ranked"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`period` is not one of the four.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lookup": {
+      "get": {
+        "operationId": "findProducts",
+        "summary": "Find products by name, words or repository",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "Words. Only the first 60 characters count.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "kiro"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The best match first. The list is empty when nothing fits, or with fewer than two characters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "q": {
+                      "type": "string",
+                      "description": "What you asked."
+                    },
+                    "matches": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Product"
+                      }
+                    }
+                  },
+                  "required": [
+                    "q",
+                    "matches"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/repos": {
+      "get": {
+        "operationId": "listProducts",
+        "summary": "Every product Ranker follows",
+        "responses": {
+          "200": {
+            "description": "Several thousand rows.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "slug": {
+                        "type": "string"
+                      },
+                      "repo": {
+                        "type": "string",
+                        "description": "owner/name on GitHub, or site/<host> for a product without a repository."
+                      },
+                      "kind": {
+                        "type": "string",
+                        "description": "Such as agents/mcp. Not there when it is unknown."
+                      }
+                    },
+                    "required": [
+                      "slug",
+                      "repo"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stars": {
+      "get": {
+        "operationId": "getStars",
+        "summary": "The stars of one repository",
+        "parameters": [
+          {
+            "name": "repo",
+            "in": "query",
+            "required": true,
+            "description": "The address of a GitHub repository.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "https://github.com/oven-sh/bun"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The newest number.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "stars": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "stars"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "It is not the address of a GitHub repository.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ranker does not follow it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trends": {
+      "get": {
+        "operationId": "getTrends",
+        "summary": "Stars gained by kind of product and day, and the fastest products",
+        "responses": {
+          "200": {
+            "description": "The days of all lists are those in `days`, in the same order.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "days": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "date"
+                      }
+                    },
+                    "kinds": {
+                      "type": "object",
+                      "description": "By kind, such as agents/mcp.",
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string"
+                          },
+                          "gain": {
+                            "type": "array",
+                            "description": "One number for each day in `days`.",
+                            "items": {
+                              "type": "integer"
+                            }
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "gain"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "products": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Fast"
+                      }
+                    }
+                  },
+                  "required": [
+                    "days",
+                    "kinds",
+                    "products"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Until the hourly job has run there is nothing to give.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trends/products": {
+      "get": {
+        "operationId": "getProductLines",
+        "summary": "The stars of every product over time",
+        "responses": {
+          "200": {
+            "description": "A large answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "day": {
+                      "type": "string",
+                      "description": "The last day in the lists.",
+                      "format": "date"
+                    },
+                    "products": {
+                      "type": "object",
+                      "description": "By repository.",
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "s": {
+                            "type": "integer",
+                            "description": "Stars now."
+                          },
+                          "d": {
+                            "type": "array",
+                            "description": "Gained on each of the last 30 days, oldest first. Shorter for a newer product.",
+                            "items": {
+                              "type": "integer"
+                            }
+                          },
+                          "w": {
+                            "type": "array",
+                            "description": "Gained in each of the last 52 weeks, oldest first.",
+                            "items": {
+                              "type": "integer"
+                            }
+                          }
+                        },
+                        "required": [
+                          "s",
+                          "d",
+                          "w"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "day",
+                    "products"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Until the hourly job has run there is nothing to give.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/seed": {
+      "get": {
+        "operationId": "listWebsites",
+        "summary": "Products that have a website and no repository",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The `next_cursor` of the page before.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Website"
+                      }
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Send it as `cursor` for the next page. null on the last one."
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "next_cursor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`limit` or `cursor` is not right.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/badge/{slug}.svg": {
+      "get": {
+        "operationId": "getBadge",
+        "summary": "A picture with the rank of a product, for a README",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "description": "From GET /api/lookup.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "kirodotdev-kiro"
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "description": "The days that the gain covers.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "daily",
+                "weekly",
+                "monthly",
+                "yearly"
+              ],
+              "default": "daily"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "description": "How large.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "large",
+                "small"
+              ],
+              "default": "large"
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "description": "`language` ranks it among products in the same programming language.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "language"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The picture. A product that is not listed gets one that says so.",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Ranked": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "repo": {
+            "type": "string"
+          },
+          "stars": {
+            "type": "integer"
+          },
+          "gain": {
+            "type": "integer",
+            "description": "Stars gained in the period."
+          },
+          "verified": {
+            "type": "boolean",
+            "description": "Its owner shows our badge."
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly",
+              "yearly"
+            ]
+          }
+        },
+        "required": [
+          "rank",
+          "slug",
+          "name",
+          "repo",
+          "stars",
+          "gain",
+          "verified",
+          "period"
+        ],
+        "additionalProperties": false
+      },
+      "Product": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "repo": {
+            "type": "string"
+          },
+          "tagline": {
+            "type": "string",
+            "description": "The words of its owner. Can be empty."
+          },
+          "homepage": {
+            "type": "string",
+            "description": "Can be empty."
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "stars": {
+            "type": "integer"
+          },
+          "verified": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "repo",
+          "tagline",
+          "homepage",
+          "topics",
+          "stars",
+          "verified"
+        ],
+        "additionalProperties": false
+      },
+      "Fast": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "stars": {
+            "type": "integer"
+          },
+          "day": {
+            "type": "integer",
+            "description": "Gained in the last day."
+          },
+          "week": {
+            "type": "integer"
+          },
+          "month": {
+            "type": "integer"
+          },
+          "year": {
+            "type": "integer"
+          },
+          "line": {
+            "type": "array",
+            "description": "Its stars on each of the last 30 days.",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "repo",
+          "name",
+          "stars",
+          "day",
+          "week",
+          "month",
+          "year",
+          "line"
+        ],
+        "additionalProperties": false
+      },
+      "Website": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "tagline": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "website_url": {
+            "type": "string"
+          },
+          "logo_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Always null: Ranker keeps no logos."
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "tagline",
+          "website_url",
+          "logo_url",
+          "category"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "What went wrong, one sentence for a person."
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

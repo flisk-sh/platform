@@ -1,0 +1,733 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Host",
+    "version": "1",
+    "summary": "Start, list and stop pod hosts on your own hosting provider.",
+    "description": "A pod host runs your agent pods. Host starts it with your own key of a hosting provider, which you connect at https://host.flisk.si/console?section=hosts. No money moves through Flisk. Pods on these hosts are not sandboxes: run only code that you trust.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://host.flisk.si"
+    }
+  ],
+  "security": [
+    {
+      "key": []
+    }
+  ],
+  "paths": {
+    "/v1/hosts-catalog": {
+      "get": {
+        "operationId": "listCatalog",
+        "summary": "Free places that can run a pod host, with the catch for each",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The list, and the day it was checked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "checked": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "hosts": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Place"
+                      }
+                    }
+                  },
+                  "required": [
+                    "checked",
+                    "hosts"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sandbox-rating": {
+      "get": {
+        "operationId": "listSandboxes",
+        "summary": "Hosted sandboxes, rated by how easily a new user can start",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The list, best first, and the day it was rated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "rated": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "sandboxes": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Sandbox"
+                      }
+                    }
+                  },
+                  "required": [
+                    "rated",
+                    "sandboxes"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/providers": {
+      "get": {
+        "operationId": "listProviders",
+        "summary": "Hosting providers, and which of them you connected",
+        "responses": {
+          "200": {
+            "description": "Every provider that Host knows. `demo` is only for trying this API: its hosts are pretend, and nothing runs at their address.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "providers": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Provider"
+                      }
+                    }
+                  },
+                  "required": [
+                    "providers"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No host key, or one that was revoked or is unknown.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 120 calls in a minute for your account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/hosts": {
+      "get": {
+        "operationId": "listHosts",
+        "summary": "Your pod hosts, newest first",
+        "responses": {
+          "200": {
+            "description": "Up to 100 hosts, with the stopped ones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "hosts": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Host"
+                      }
+                    }
+                  },
+                  "required": [
+                    "hosts"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No host key, or one that was revoked or is unknown.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 120 calls in a minute for your account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "startHost",
+        "summary": "Start a pod host",
+        "description": "It runs in your own account at the provider, which may charge you for it. With `demo` nothing is started: the answer has the right shape and an address where nothing runs.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "provider": {
+                    "type": "string",
+                    "description": "The `id` of a provider that you connected."
+                  }
+                },
+                "required": [
+                  "provider"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The host was started.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartedHost"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "We do not know this provider, or you have not connected it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No host key, or one that was revoked or is unknown.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 120 calls in a minute for your account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The provider refused. The message says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/hosts/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "The `id` of the host from the list, such as `host_render_srv-1`.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getHost",
+        "summary": "One pod host, with its credential",
+        "responses": {
+          "200": {
+            "description": "The host.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HostWithCredential"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No host key, or one that was revoked or is unknown.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "You have no such host.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 120 calls in a minute for your account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "stopHost",
+        "summary": "Stop a pod host",
+        "description": "Removes it at the provider, with everything on it. Stopping it again changes nothing.",
+        "responses": {
+          "200": {
+            "description": "It is gone.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "alreadyGone": {
+                      "type": "boolean",
+                      "description": "It was stopped before."
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "You disconnected its provider, so Host cannot reach it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No host key, or one that was revoked or is unknown.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "You have no such host.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 120 calls in a minute for your account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The provider refused. The message says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "key": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "A key that starts with host_. Make one at https://host.flisk.si/console?section=keys and keep it on your server."
+      }
+    },
+    "schemas": {
+      "Host": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string",
+            "description": "The `id` of the hosting provider."
+          },
+          "url": {
+            "type": "string",
+            "description": "Where the pod host listens."
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "removed": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When it was stopped, or null while it runs."
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "url",
+          "created",
+          "removed"
+        ]
+      },
+      "HostWithCredential": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string",
+            "description": "The `id` of the hosting provider."
+          },
+          "url": {
+            "type": "string",
+            "description": "Where the pod host listens."
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "removed": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When it was stopped, or null while it runs."
+          },
+          "credential": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "token@address, for the Fleet pod provider on https://fleet.flisk.si. It is a secret. null when Host cannot read it any more."
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "url",
+          "created",
+          "removed",
+          "credential"
+        ]
+      },
+      "StartedHost": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string",
+            "description": "The `id` of the hosting provider."
+          },
+          "url": {
+            "type": "string",
+            "description": "Where the pod host listens."
+          },
+          "token": {
+            "type": "string",
+            "description": "The secret of this pod host."
+          },
+          "credential": {
+            "type": "string",
+            "description": "token@address, for the Fleet pod provider on https://fleet.flisk.si. It is a secret."
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "url",
+          "token",
+          "credential"
+        ]
+      },
+      "Provider": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string",
+            "description": "Its name."
+          },
+          "connected": {
+            "type": "boolean"
+          },
+          "untested": {
+            "type": "boolean",
+            "description": "true when we have not tried it with a real account."
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "connected",
+          "untested"
+        ]
+      },
+      "Place": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "use",
+              "card",
+              "paid",
+              "limited",
+              "unchecked"
+            ],
+            "description": "use: works without a card. card: free, but wants a card. paid: needs a paid plan. limited: free, but it stops or runs out. unchecked: we have not tried it."
+          },
+          "size": {
+            "type": "string"
+          },
+          "card": {
+            "type": "boolean",
+            "description": "true when it asks for a card."
+          },
+          "why": {
+            "type": "string"
+          },
+          "catch": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status",
+          "size",
+          "card",
+          "why",
+          "catch",
+          "url"
+        ]
+      },
+      "Sandbox": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "card": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "true when it asks for a card, null when we could not tell."
+          },
+          "credit": {
+            "type": "string",
+            "description": "The free credit in words."
+          },
+          "creditUsd": {
+            "type": "number",
+            "description": "The free credit in US dollars."
+          },
+          "link": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "true when a port gets a public https link, null when we could not tell."
+          },
+          "linkHow": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string",
+            "description": "In words, mostly for one hour of use."
+          },
+          "note": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "inFleet": {
+            "type": "boolean",
+            "description": "true when Fleet can start it."
+          },
+          "score": {
+            "type": "number",
+            "description": "Out of 100: no card 50, a link 40, free credit up to 10."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "url",
+          "card",
+          "credit",
+          "creditUsd",
+          "link",
+          "linkHow",
+          "price",
+          "note",
+          "source",
+          "score"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "One sentence that says what is wrong."
+          }
+        },
+        "required": [
+          "error"
+        ]
+      }
+    }
+  }
+}

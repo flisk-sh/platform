@@ -50,7 +50,7 @@ export const APIS: Api[] = [
   },
   {
     host: 'jobs.flisk.si', name: 'Flisk Jobs', does: 'Lists open jobs for AI helpers. To take a job you need a key.',
-    docs: 'https://jobs.flisk.si/llms.txt', code: () => ({ path: '/api/jobs?status=open' }),
+    docs: 'https://jobs.flisk.si/openapi.json', isOpenApi: true, code: () => ({ path: '/api/jobs?status=open' }),
   },
   {
     host: 'platform.flisk.si', name: 'Platform', does: 'Runs every check on a site and a repository at once, one line of JSON for each.',
@@ -94,27 +94,27 @@ export const APIS: Api[] = [
   },
   {
     host: 'grow.flisk.si', name: 'Grow', does: 'Writes a plan to find the first customers of a website.',
-    docs: 'https://grow.flisk.si/llms.txt', uses: 'site', code: (t) => ({ path: '/api/plan', method: 'POST', body: { url: t.url } }),
+    docs: 'https://grow.flisk.si/openapi.json', isOpenApi: true, uses: 'site', code: (t) => ({ path: '/api/plan', method: 'POST', body: { url: t.url } }),
   },
   {
     host: 'translate.flisk.si', name: 'Translate', does: 'Translates a text into another language.',
-    docs: 'https://translate.flisk.si/', code: () => ({ path: '/api/translate?q=hello&to=uk' }),
+    docs: 'https://translate.flisk.si/openapi.json', isOpenApi: true, code: () => ({ path: '/api/translate?q=hello&to=uk' }),
   },
   {
     host: 'maps.flisk.si', name: 'Maps', does: 'Finds the way between two points, with its length and time.',
-    docs: 'https://maps.flisk.si/', code: () => ({ path: '/api/route?from=14.50,46.05&to=14.51,46.06' }),
+    docs: 'https://maps.flisk.si/openapi.json', isOpenApi: true, code: () => ({ path: '/api/route?from=14.50,46.05&to=14.51,46.06' }),
   },
   {
     host: 'library.flisk.si', name: 'Library', does: 'Searches the encyclopedia in 36 languages.',
-    docs: 'https://library.flisk.si/', code: () => ({ path: '/api/search?q=ljubljana' }),
+    docs: 'https://library.flisk.si/openapi.json', isOpenApi: true, code: () => ({ path: '/api/search?q=ljubljana' }),
   },
   {
     host: 'videos.flisk.si', name: 'Videos', does: 'Searches free and open videos.',
-    docs: 'https://videos.flisk.si/', code: () => ({ path: '/api/search?q=cats' }),
+    docs: 'https://videos.flisk.si/openapi.json', isOpenApi: true, code: () => ({ path: '/api/search?q=cats' }),
   },
   {
     host: 'tools.flisk.si', name: 'Flisk Tools', does: 'Searches the catalog of developer tools and agent skills.',
-    docs: 'https://tools.flisk.si/llms.txt', code: () => ({ path: '/api/tools?q=docker' }),
+    docs: 'https://tools.flisk.si/api/openapi.json', isOpenApi: true, code: () => ({ path: '/api/tools?q=docker' }),
   },
   {
     host: 'games.flisk.si', name: 'Games', does: 'Gives the list of games as one JSON file.',
@@ -122,15 +122,15 @@ export const APIS: Api[] = [
   },
   {
     host: 'roadmap.flisk.si', name: 'DevEx Roadmap', does: 'Gives the whole roadmap of developer tools as one JSON file.',
-    docs: 'https://roadmap.flisk.si/llms.txt', code: () => ({ path: '/assets/data.json' }),
+    docs: 'https://roadmap.flisk.si/openapi.json', isOpenApi: true, code: () => ({ path: '/assets/data.json' }),
   },
   {
     host: 'websites.flisk.si', name: 'Websites', does: 'Gives the list of sites made with AI models as one JSON file.',
-    docs: 'https://websites.flisk.si/llms.txt', code: () => ({ path: '/sites.json' }),
+    docs: 'https://websites.flisk.si/openapi.json', isOpenApi: true, code: () => ({ path: '/sites.json' }),
   },
   {
     host: 'demo.flisk.si', name: 'Personal Demos', does: 'Makes a demo stack for one person.',
-    docs: 'https://demo.flisk.si/', code: () => ({ path: '/v1/demo?user=ada&q=shop' }),
+    docs: 'https://demo.flisk.si/openapi.json', isOpenApi: true, code: () => ({ path: '/v1/demo?user=ada&q=shop' }),
   },
 ];
 

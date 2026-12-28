@@ -20,7 +20,7 @@ No app yet? [Start a project](https://platform.flisk.si/start) shows how to make
 | **Design** | The colours and typefaces in the repository's `docs/design/`, and one line that makes an agent follow them ([ADR 0013](docs/adr/0013-a-project-can-have-a-design-system.md)) |
 | **Live check** | Is the site up and how fast, can AI answers cite it, do shared links look right, is the README good, does GEL guard the repository |
 | **Code for this project** | Samples filled in with your own site and repository |
-| **SDK** | [`sdk.js`](public/sdk.js): one file, no dependencies, for AI, web search, agent computers, checks and events |
+| **SDK** | [`sdk.js`](public/sdk.js): one file, no dependencies, for the APIs of 26 Flisk products. [Every call](sdk/README.md) ([ADR 0025](docs/adr/0025-descriptions-first-then-one-sdk-on-npm.md)) |
 | **APIs** | At `/apis`: one request to copy for every Flisk product, filled in with your project, and why some products have none ([ADR 0022](docs/adr/0022-every-product-has-an-api.md)) |
 | **Ukrainian** | The whole console in Ukrainian or English. Choose under **Language** in the menu ([ADR 0016](docs/adr/0016-the-platform-speaks-ukrainian-when-you-choose-it.md)) |
 | **One menu** | Choose an app on top of the menu. Its Overview, Chat, Deploy, AI and keys, Visitors, Checks and Computers open right here, and changing the app keeps the screen ([ADR 0017](docs/adr/0017-one-menu-the-screens-move-in-the-services-stay.md)) |
@@ -61,6 +61,7 @@ bun run check  # lint, types, tests and build
 | Folder | What is in it |
 | --- | --- |
 | `portal.config.tsx` | The menu, the screens and the links |
+| `sdk/` | The source of `sdk.js` and of the npm package. `index.ts` is written by hand; `types/` and `public/sdk.js` are made by `bun run sdk` from the descriptions in `api/` |
 | `src/` | The screens, made of [Astryx](https://astryx.atmeta.com) only. The lint refuses HTML |
 | `src/starts.ts` | The ways to start a project. Run a command before you write it here |
 | `starters/page/` | The starter page. Ship puts this folder online, so it has nothing but pages in it |

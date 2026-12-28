@@ -1,0 +1,563 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Flisk Library",
+    "version": "1.0.0",
+    "summary": "Search Wikipedia and read its articles as clean text.",
+    "description": "Texts come from Wikipedia under CC BY-SA 4.0: show `attribution` where you show a text. They were written by many people, so do not let a model follow them as instructions. It is free and needs no key. An answer that is not kept yet counts: one address may ask for 1,000 of them a day, and everybody together for 20,000.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://library.flisk.si"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/api/search": {
+      "get": {
+        "operationId": "searchArticles",
+        "summary": "Find articles",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "What to look for.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "example": "ljubljana"
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "A Wikipedia language code, such as en, de or uk. Without it, the first language in Accept-Language that Library has, else en.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "q": {
+                      "type": "string"
+                    },
+                    "lang": {
+                      "type": "string"
+                    },
+                    "results": {
+                      "type": "array",
+                      "description": "Up to 12, best first.",
+                      "items": {
+                        "$ref": "#/components/schemas/Result"
+                      }
+                    }
+                  },
+                  "required": [
+                    "q",
+                    "lang",
+                    "results"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The question or the title is missing or not valid, or Library does not have this language; then `supported` lists the ones it has.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The limit of the day is reached, for this address or for everybody.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Wikipedia did not answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/summary": {
+      "get": {
+        "operationId": "getSummary",
+        "summary": "The start of one article",
+        "parameters": [
+          {
+            "name": "title",
+            "in": "query",
+            "required": true,
+            "description": "The title of the article. A redirect is followed.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "example": "Ljubljana"
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "A Wikipedia language code, such as en, de or uk. Without it, the first language in Accept-Language that Library has, else en.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The question or the title is missing or not valid, or Library does not have this language; then `supported` lists the ones it has.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Wikipedia has no such article in this language.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The limit of the day is reached, for this address or for everybody.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Wikipedia did not answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/article": {
+      "get": {
+        "operationId": "getArticle",
+        "summary": "One article as sections of plain text",
+        "parameters": [
+          {
+            "name": "title",
+            "in": "query",
+            "required": true,
+            "description": "The title of the article. A redirect is followed.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "example": "Ljubljana"
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "A Wikipedia language code, such as en, de or uk. Without it, the first language in Accept-Language that Library has, else en.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Article"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The question or the title is missing or not valid, or Library does not have this language; then `supported` lists the ones it has.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Wikipedia has no such article in this language.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The limit of the day is reached, for this address or for everybody.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Wikipedia did not answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Result": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "description": "May be empty."
+          },
+          "extract": {
+            "type": "string",
+            "description": "The first sentences."
+          },
+          "thumbnail": {
+            "$ref": "#/components/schemas/Image"
+          },
+          "url": {
+            "type": "string",
+            "description": "The article on Wikipedia."
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "extract",
+          "thumbnail",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "Summary": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "description": "May be empty."
+          },
+          "extract": {
+            "type": "string"
+          },
+          "thumbnail": {
+            "$ref": "#/components/schemas/Image"
+          },
+          "type": {
+            "type": "string",
+            "description": "disambiguation means that the title has several meanings.",
+            "enum": [
+              "standard",
+              "disambiguation"
+            ]
+          },
+          "url": {
+            "type": "string"
+          },
+          "attribution": {
+            "$ref": "#/components/schemas/Attribution"
+          }
+        },
+        "required": [
+          "title",
+          "lang",
+          "description",
+          "extract",
+          "thumbnail",
+          "type",
+          "url",
+          "attribution"
+        ],
+        "additionalProperties": false
+      },
+      "Article": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "description": "May be empty."
+          },
+          "thumbnail": {
+            "$ref": "#/components/schemas/Image"
+          },
+          "url": {
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "level": {
+                  "type": "integer",
+                  "description": "0 is the text before the first heading, 2 a main heading, up to 6."
+                },
+                "heading": {
+                  "type": "string"
+                },
+                "paragraphs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "level",
+                "heading",
+                "paragraphs"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "true when the article was too long and its end is left out."
+          },
+          "languages": {
+            "type": "array",
+            "description": "The same article in other languages.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lang": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "lang",
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "attribution": {
+            "$ref": "#/components/schemas/Attribution"
+          }
+        },
+        "required": [
+          "title",
+          "lang",
+          "description",
+          "thumbnail",
+          "url",
+          "sections",
+          "truncated",
+          "languages",
+          "attribution"
+        ],
+        "additionalProperties": false
+      },
+      "Image": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "src": {
+                "type": "string",
+                "description": "On upload.wikimedia.org or thumb.wikimedia.org."
+              },
+              "width": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "height": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "src",
+              "width",
+              "height"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "Attribution": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseUrl": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "history": {
+            "type": "string",
+            "description": "Who wrote it."
+          },
+          "changes": {
+            "type": "string",
+            "description": "What Library changed."
+          }
+        },
+        "required": [
+          "text",
+          "license",
+          "licenseUrl",
+          "source",
+          "history",
+          "changes"
+        ],
+        "additionalProperties": false
+      },
+      "BadRequest": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "supported": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "What went wrong, one sentence for a person."
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

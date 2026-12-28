@@ -1,0 +1,38 @@
+{
+  "name": "@flisk-sh/sdk",
+  "version": "0.1.0",
+  "description": "One small client for the public APIs of Flisk: AI, web search, computers for agents, checks and more. No dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/flisk-sh/platform.git",
+    "directory": "sdk"
+  },
+  "homepage": "https://platform.flisk.si/apis",
+  "bugs": "https://github.com/flisk-sh/platform/issues",
+  "keywords": [
+    "flisk",
+    "ai",
+    "search",
+    "agents",
+    "sdk"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

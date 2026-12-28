@@ -1,0 +1,857 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Flisk Maps",
+    "version": "1.0.0",
+    "summary": "Directions, weather and ideas for a day out.",
+    "description": "Built on OpenStreetMap, OSRM and Open-Meteo. Show \"© OpenStreetMap contributors\" where you show a route or places. It is free and needs no key. An answer that is not kept yet counts: one address may ask for 1,000 of them a day, and everybody together for 20,000. Kept answers and reports are free.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://maps.flisk.si"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/api/route": {
+      "get": {
+        "operationId": "getRoute",
+        "summary": "Directions between two points",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "description": "The start as lon,lat.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "14.5058,46.0511"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "description": "The end as lon,lat.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "14.5144,46.0569"
+          },
+          {
+            "name": "profile",
+            "in": "query",
+            "required": false,
+            "description": "How you travel.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "car",
+                "bike",
+                "foot"
+              ],
+              "default": "car"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The best way, and for a trip under 300 km up to two others.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Route"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "from or to is not lon,lat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no way between these points, or the service for routes did not answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The limit of the day is reached, for this address or for everybody.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/weather": {
+      "get": {
+        "operationId": "getWeather",
+        "summary": "The weather of one day",
+        "parameters": [
+          {
+            "name": "lat",
+            "in": "query",
+            "required": true,
+            "description": "Latitude.",
+            "schema": {
+              "type": "number"
+            },
+            "example": 46.05
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "required": true,
+            "description": "Longitude.",
+            "schema": {
+              "type": "number"
+            },
+            "example": 14.5
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "description": "YYYY-MM-DD.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "2027-01-02"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "unknown when the day is more than about two weeks ahead or the forecast did not answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string"
+                    },
+                    "weather": {
+                      "type": "string",
+                      "enum": [
+                        "sun",
+                        "cloud",
+                        "rain",
+                        "unknown"
+                      ]
+                    },
+                    "rain": {
+                      "type": "number",
+                      "description": "The chance of rain in percent."
+                    },
+                    "tmax": {
+                      "type": "integer",
+                      "description": "The highest temperature in °C."
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "weather"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A value is missing or not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The limit of the day is reached, for this address or for everybody.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dayout": {
+      "get": {
+        "operationId": "planDayOut",
+        "summary": "Ideas for a day out near a place",
+        "parameters": [
+          {
+            "name": "near",
+            "in": "query",
+            "required": true,
+            "description": "The name of a place, or lat,lon.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Utrecht"
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "description": "YYYY-MM-DD. Without it, today.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "adults",
+            "in": "query",
+            "required": false,
+            "description": "0 to 20.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "kids",
+            "in": "query",
+            "required": false,
+            "description": "The ages of the children, such as 3,7.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "km",
+            "in": "query",
+            "required": false,
+            "description": "How far to go.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "want",
+            "in": "query",
+            "required": false,
+            "description": "Interests with commas between them, such as swimming,rides. A wrong one is answered with the list.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "weather",
+            "in": "query",
+            "required": false,
+            "description": "Leave it out to use the forecast.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sun",
+                "cloud",
+                "rain"
+              ]
+            }
+          },
+          {
+            "name": "indoor",
+            "in": "query",
+            "required": false,
+            "description": "1 for indoor places only.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "1 to 30.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Places that fit the group and the weather, and what was left out and why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The place was not found, or a value is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The limit of the day is reached, for this address or for everybody.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reports": {
+      "get": {
+        "operationId": "listReports",
+        "summary": "What people reported on the roads now",
+        "description": "A report can only be sent from the map.",
+        "responses": {
+          "200": {
+            "description": "The reports that still count.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reports": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "closed",
+                              "blocked",
+                              "works",
+                              "accident"
+                            ]
+                          },
+                          "lat": {
+                            "type": "number"
+                          },
+                          "lon": {
+                            "type": "number"
+                          },
+                          "at": {
+                            "type": "integer",
+                            "description": "When it was last seen, in milliseconds since 1970."
+                          },
+                          "n": {
+                            "type": "integer",
+                            "description": "How many people reported it."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "lat",
+                          "lon",
+                          "at",
+                          "n"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "kinds": {
+                      "type": "object",
+                      "description": "The name of each kind for people.",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "reports",
+                    "kinds"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The reports cannot be read now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/count": {
+      "get": {
+        "operationId": "countToolCalls",
+        "summary": "How many calls agents made with the MCP tools",
+        "responses": {
+          "200": {
+            "description": "The number.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "made": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "made"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The number cannot be read now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Step": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "What to do, one sentence."
+          },
+          "distance": {
+            "type": "integer",
+            "description": "Metres until the next step."
+          },
+          "type": {
+            "type": "string",
+            "description": "The kind of turn, as OSRM names it."
+          },
+          "mod": {
+            "type": "string",
+            "description": "left, right, straight and so on. May be empty."
+          },
+          "lon": {
+            "type": "number"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "exit": {
+            "type": "integer",
+            "description": "The exit of a roundabout."
+          },
+          "ferry": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text",
+          "distance",
+          "type",
+          "mod",
+          "lon",
+          "lat"
+        ],
+        "additionalProperties": false
+      },
+      "Way": {
+        "type": "object",
+        "properties": {
+          "distance": {
+            "type": "integer",
+            "description": "Metres."
+          },
+          "duration": {
+            "type": "integer",
+            "description": "Seconds."
+          },
+          "geometry": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "LineString"
+                ]
+              },
+              "coordinates": {
+                "type": "array",
+                "description": "Pairs of lon, lat.",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            "required": [
+              "type",
+              "coordinates"
+            ],
+            "additionalProperties": false
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            }
+          },
+          "stepsCut": {
+            "type": "integer",
+            "description": "How many steps were left out of a very long trip."
+          }
+        },
+        "required": [
+          "distance",
+          "duration",
+          "geometry",
+          "steps"
+        ],
+        "additionalProperties": false
+      },
+      "Route": {
+        "type": "object",
+        "properties": {
+          "distance": {
+            "type": "integer",
+            "description": "Metres."
+          },
+          "duration": {
+            "type": "integer",
+            "description": "Seconds."
+          },
+          "geometry": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "LineString"
+                ]
+              },
+              "coordinates": {
+                "type": "array",
+                "description": "Pairs of lon, lat.",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            "required": [
+              "type",
+              "coordinates"
+            ],
+            "additionalProperties": false
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            }
+          },
+          "stepsCut": {
+            "type": "integer",
+            "description": "How many steps were left out of a very long trip."
+          },
+          "alts": {
+            "type": "array",
+            "description": "Other ways.",
+            "items": {
+              "$ref": "#/components/schemas/Way"
+            }
+          }
+        },
+        "required": [
+          "distance",
+          "duration",
+          "geometry",
+          "steps"
+        ],
+        "additionalProperties": false
+      },
+      "Place": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "km": {
+            "type": "number",
+            "description": "From the place you asked about."
+          },
+          "setting": {
+            "type": "string",
+            "description": "indoor, outdoor or both."
+          },
+          "min_age": {
+            "type": "integer"
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "why": {
+            "type": "string",
+            "description": "Why it does not fit, or a remark."
+          },
+          "town": {
+            "type": "string"
+          },
+          "hours": {
+            "type": "string",
+            "description": "Opening hours as OpenStreetMap writes them."
+          },
+          "note": {
+            "type": "string"
+          },
+          "web": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lon": {
+            "type": "number"
+          },
+          "map_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "km",
+          "setting",
+          "min_age",
+          "facts",
+          "lat",
+          "lon",
+          "map_url"
+        ],
+        "additionalProperties": false
+      },
+      "DayOut": {
+        "type": "object",
+        "properties": {
+          "near": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "lat": {
+                "type": "number"
+              },
+              "lon": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "name",
+              "lat",
+              "lon"
+            ],
+            "additionalProperties": false
+          },
+          "date": {
+            "type": "string"
+          },
+          "weather": {
+            "type": "object",
+            "properties": {
+              "weather": {
+                "type": "string",
+                "enum": [
+                  "sun",
+                  "cloud",
+                  "rain",
+                  "unknown"
+                ]
+              },
+              "picked": {
+                "type": "boolean",
+                "description": "true when you gave the weather."
+              },
+              "rain": {
+                "type": "number"
+              },
+              "tmax": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "weather"
+            ],
+            "additionalProperties": false
+          },
+          "group": {
+            "type": "object",
+            "properties": {
+              "adults": {
+                "type": "integer"
+              },
+              "kids": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            },
+            "required": [
+              "adults",
+              "kids"
+            ],
+            "additionalProperties": false
+          },
+          "km": {
+            "type": "integer"
+          },
+          "want": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "indoor": {
+            "type": "boolean"
+          },
+          "coverage": {
+            "type": "string",
+            "description": "The second one means that only a few places by hand are known there.",
+            "enum": [
+              "built",
+              "hand-checked only"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "description": "How many places fit. `places` may be shorter."
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Place"
+            }
+          },
+          "left_out": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Place"
+            }
+          },
+          "map_url": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "near",
+          "date",
+          "weather",
+          "group",
+          "km",
+          "want",
+          "indoor",
+          "coverage",
+          "count",
+          "places",
+          "left_out",
+          "map_url",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "What went wrong, one sentence for a person."
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

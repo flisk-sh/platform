@@ -1,0 +1,181 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Flisk Games",
+    "version": "1.0.0",
+    "summary": "The list of games, and what its labels mean.",
+    "description": "Two files that change when a game is added. They are free, need no key and have no limit. Each game belongs to its author.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://games.flisk.si"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/catalog.json": {
+      "get": {
+        "operationId": "listGames",
+        "summary": "Every game",
+        "responses": {
+          "200": {
+            "description": "In no order.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Game"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kinds.json": {
+      "get": {
+        "operationId": "listLabels",
+        "summary": "What the labels of games mean",
+        "responses": {
+          "200": {
+            "description": "The words by their name in the list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "kinds": {
+                      "type": "object",
+                      "description": "Groups, each with its kinds. A game has `group/kind`.",
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string"
+                          },
+                          "kinds": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "kinds"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "about": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "play": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "kinds",
+                    "about",
+                    "play"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Game": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Its page is https://games.flisk.si/play/<id>."
+          },
+          "title": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "Where the game runs."
+          },
+          "thumb": {
+            "type": "string",
+            "description": "A picture. When it starts with / it is on this site."
+          },
+          "category": {
+            "type": "string",
+            "description": "The label of its group."
+          },
+          "kind": {
+            "type": "string",
+            "description": "Such as puzzle/merge."
+          },
+          "about": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "play": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": "string"
+          },
+          "added": {
+            "type": "string",
+            "format": "date"
+          },
+          "embed": {
+            "type": "boolean",
+            "description": "true when it may be shown inside another page."
+          },
+          "madeWith": {
+            "type": "string",
+            "description": "The AI model it was made with, when the author said so."
+          },
+          "post": {
+            "type": "string",
+            "description": "Where the author showed it."
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "author",
+          "url",
+          "category",
+          "kind",
+          "description",
+          "added",
+          "embed"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

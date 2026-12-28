@@ -23,7 +23,7 @@ Steps for each: https://platform.flisk.si/start
 
 ## SDK
 
-- https://platform.flisk.si/sdk.js: one ES module with no dependencies. `createFlisk({ inferenceKey, fleetKey, searchKey })` gives `ai.ask`, `ai.chat`, `search.find`, `search.read`, `pods.start`, `pods.run`, `pods.stop`, `check.citable`, `check.linkPreview`, `check.readme` and `track`. Keep keys on a server.
+- https://platform.flisk.si/sdk.js: one ES module with no dependencies, for 26 Flisk products. `createFlisk({ inferenceKey, searchKey, fleetKey, analyticsKey, hostKey })` gives `ai.ask`, `search.find`, `search.read`, `pods.start`, `check.citable`, `translate.text`, `library.find` and more. Most calls need no key. Keep keys on a server. Every call: https://github.com/flisk-sh/platform/blob/main/sdk/README.md
 
 ## Not open yet
 
