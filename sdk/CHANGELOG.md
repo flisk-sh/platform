@@ -2,7 +2,7 @@
 
 ## 0.2.0
 
-Flisk Partners: `partners.categories` and `partners.sites` (list, get, add, saveCard, check), with `partnersKey`. The types of `analytics.sites` and `lists.roadmap` have the new fields of those products.
+Flisk Partners: `partners.categories` and `partners.sites` (list, get, add, saveCard, check), with `partnersKey`. The types of `analytics.sites`, `ranker` and `lists.roadmap` have the new fields of those products.
 
 ## 0.1.0
 

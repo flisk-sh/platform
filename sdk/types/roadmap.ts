@@ -186,6 +186,10 @@ export interface operations {
                                         };
                                     };
                                 };
+                                /** @description Role to the skill that picks its ads, for specialties that few titles name. */
+                                names: {
+                                    [key: string]: string;
+                                };
                             };
                             published: {
                                 places: {
@@ -213,6 +217,14 @@ export interface operations {
                                 /** @description Role to which ads were counted, for specialties that few titles name. */
                                 about: {
                                     [key: string]: string;
+                                };
+                            };
+                            /** @description How a role card draws a skill from the ads: its color family, its logo file, or the catalogue tool that is the same thing. */
+                            skills: {
+                                [key: string]: {
+                                    fam?: string;
+                                    logo?: string;
+                                    tool?: string;
                                 };
                             };
                         };

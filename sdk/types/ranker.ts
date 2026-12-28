@@ -26,6 +26,11 @@ export interface components {
             topics: string[];
             stars: number;
             verified: boolean;
+            /**
+             * @description Whether other Flisk sites suggest it. Listed: a rule speaks against it, or it was not checked yet.
+             * @enum {string}
+             */
+            gate: "recommended" | "listed";
         };
         Fast: {
             repo: string;

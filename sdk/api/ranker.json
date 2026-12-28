@@ -594,6 +594,14 @@
           },
           "verified": {
             "type": "boolean"
+          },
+          "gate": {
+            "type": "string",
+            "enum": [
+              "recommended",
+              "listed"
+            ],
+            "description": "Whether other Flisk sites suggest it. Listed: a rule speaks against it, or it was not checked yet."
           }
         },
         "required": [
@@ -604,7 +612,8 @@
           "homepage",
           "topics",
           "stars",
-          "verified"
+          "verified",
+          "gate"
         ],
         "additionalProperties": false
       },
