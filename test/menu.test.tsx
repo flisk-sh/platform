@@ -19,3 +19,13 @@ test('the list of sites starts from the name it covers, not from the edge of the
   const rule = /\.astryx-side-nav-heading ~ \[popover\][^{]*\{([^}]*)\}/.exec(readFileSync('kit/show.css', 'utf8'))?.[1];
   expect(rule).toContain('inset-inline-start: anchor(inside)');
 });
+
+test('the menu after the mock-up: its search, then the list of projects that ends with all of them, in Ukrainian too', async () => {
+  const { SideNav } = await import('@astryxdesign/core/SideNav');
+  const { MenuItems } = await import('../kit/Menu.tsx');
+  const html = renderToStaticMarkup(<SideNav><MenuItems items={[{ label: 'Checks', to: '/p/a/checks', signal: { text: '1 failing', tone: 'bad' } }]} path="/" /></SideNav>);
+  expect(html).toContain('data-tone="bad">1 failing<');
+  const words = readFileSync('src/uk-words.ts', 'utf8');
+  expect(readFileSync('src/projects.tsx', 'utf8')).toContain("all: { label: 'All projects', to: '/' }");
+  for (const said of ['Search or jump to', 'All projects']) expect(words).toContain(`'${said}': '`);
+});
