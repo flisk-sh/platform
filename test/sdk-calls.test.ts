@@ -99,3 +99,11 @@ test('the types and sdk.js are made from what is here: bun run sdk', async () =>
   for (const name of PRODUCTS) expect([name, read(`sdk/types/${name}.ts`) === (await typesOf(name))]).toEqual([name, true]);
   expect(read('public/sdk.js') === script()).toBe(true);
 });
+
+// Descriptions change often (Roadmap changed three times in 30 minutes on 2026-12-28), and an installed SDK is older than the live one.
+test('an answer comes back as the service sent it, also with fields that the types do not know yet', async () => {
+  const sent = { counted: [], published: [], added_after_this_version: { names: ['a'] } };
+  const flisk = createFlisk({ fetch: async () => Response.json(sent) });
+  expect(await flisk.lists.roadmap() as unknown).toEqual(sent);
+  expect(await flisk.ranker.products() as unknown).toEqual(sent);
+});
