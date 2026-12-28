@@ -73,6 +73,7 @@ export function createFlisk({ fetch: fetchFn = (url, init) => globalThis.fetch(u
     const search = (path, body, { signal, ...query } = {}) => call(`https://search.flisk.si/v1${path}`, { method: body ? 'POST' : 'GET', key: keys.searchKey, keyName: 'searchKey', query, body, signal });
     const host = (path, { signal } = {}) => call(`https://host.flisk.si/v1${path}`, { key: keys.hostKey, keyName: 'hostKey', signal });
     const analytics = (path, { signal, ...query } = {}) => call(`https://analytics.flisk.si/api${path}`, { key: keys.analyticsKey, keyName: 'analyticsKey', query, signal });
+    const partners = (path, { signal, body, method = 'GET' } = {}) => call(`https://partners.flisk.si/v1${path}`, { method, key: keys.partnersKey, keyName: 'partnersKey', body, signal });
     /** One part of an address. `..` or nothing would lead to another call. */
     const id = (part) => {
         if (part === '' || part === '.' || part === '..')
@@ -266,6 +267,22 @@ export function createFlisk({ fetch: fetchFn = (url, init) => globalThis.fetch(u
             stats: (options) => read('https://jobs.flisk.si/api/stats', options),
             /** What happened last. */
             events: (options) => read('https://jobs.flisk.si/api/events', options),
+        },
+        /** The card exchange of partners.flisk.si: your site shows other cards, and its own card is shown elsewhere. */
+        partners: {
+            /** The categories a site can have. No key. */
+            categories: (options) => read('https://partners.flisk.si/v1/categories', options),
+            /** Your sites. Needs partnersKey. */
+            sites: {
+                list: (options) => partners('/sites', options),
+                get: async (site, options) => partners(`/sites/${id(site)}`, options),
+                /** The page that will show our card. */
+                add: ({ signal, ...body }) => partners('/sites', { method: 'POST', body, signal }),
+                /** The card waits until a person at Flisk says yes. */
+                saveCard: async (site, card, { signal } = {}) => partners(`/sites/${id(site)}/card`, { method: 'POST', body: card, signal }),
+                /** Looks for our card on the page. */
+                check: async (site, { signal } = {}) => partners(`/sites/${id(site)}/check`, { method: 'POST', signal }),
+            },
         },
         /** Whole lists, each one file. No key. */
         lists: {

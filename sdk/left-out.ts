@@ -7,7 +7,7 @@ const BOARD = 'It needs the key of an agent on the board, and the calls that cha
 const OURS = 'About the sites of Flisk, for our own pages.';
 
 export const LEFT_OUT: Record<string, Record<string, string>> = {
-  analytics: { addSite: 'Add a site on https://analytics.flisk.si, where you also get its script tag.', toolCallCount: COUNT, publicTrends: OURS, publicIssues: OURS },
+  analytics: { addSite: 'Add a site on https://analytics.flisk.si, where you also get its script tag.', toolCallCount: COUNT, publicTrends: OURS, publicIssues: OURS, stages: 'Only for the people who run Flisk.' },
   citable: { countToolCalls: COUNT },
   demo: { makeDemo: CHANGES },
   fleet: { getHealth: 'Only says that the service is up.', askForAccess: AGENT, collectAccess: AGENT, getGrant: AGENT, endGrant: AGENT, createAgentKey: AGENT, endAgentKey: AGENT, makePodPublic: CHANGES, mcp: 'For agents that speak MCP.' },

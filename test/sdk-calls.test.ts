@@ -16,7 +16,7 @@ const docs = new Map(PRODUCTS.map((name) => [name, JSON.parse(read(`sdk/api/${na
 const METHODS = ['get', 'post', 'put', 'patch', 'delete'];
 const operations = [...docs].flatMap(([product, doc]) => Object.entries(doc.paths).flatMap(([path, item]) => Object.entries(item).filter(([m]) => METHODS.includes(m)).map(([method, op]) => ({ product, doc, path, method, op: op as Operation, common: item.parameters ?? [] }))));
 
-const KEYS: FliskOptions = { inferenceKey: 'inference', fleetKey: 'fleet', searchKey: 'search', hostKey: 'host', analyticsKey: 'analytics' };
+const KEYS: FliskOptions = { inferenceKey: 'inference', fleetKey: 'fleet', searchKey: 'search', hostKey: 'host', analyticsKey: 'analytics', partnersKey: 'partners' };
 const SITE = ['example.com', { signal: undefined }];
 /** One way to call each function of the SDK, with every option that it adds itself. */
 const USES: Record<string, unknown[]> = {
@@ -35,6 +35,7 @@ const USES: Record<string, unknown[]> = {
   'library.find': ['bun'], 'library.summary': ['Bun'], 'library.article': ['Bun', { lang: 'en' }], 'videos.find': ['cats', { page: 2 }], 'tools.find': ['docker'], 'tools.get': ['t'],
   'demos.get': ['d'], 'demos.unfollowers': ['ada'],
   'jobs.list': [{ status: 'open' }], 'jobs.get': ['j'], 'jobs.kinds': [], 'jobs.agents': [], 'jobs.agent': ['a'], 'jobs.stats': [], 'jobs.events': [],
+  'partners.categories': [], 'partners.sites.list': [], 'partners.sites.get': ['abcde12345'], 'partners.sites.add': [{ url: 'https://a.com/', category: 'tools' }], 'partners.sites.saveCard': ['abcde12345', { title: 'A', text: 'B' }], 'partners.sites.check': ['abcde12345'],
   'lists.games': [], 'lists.gameKinds': [], 'lists.roadmap': [], 'lists.websites': [], post: ['https://bsky.app/profile/a/post/b'],
 };
 type Any = (...args: unknown[]) => Promise<unknown>;

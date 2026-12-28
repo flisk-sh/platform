@@ -30,7 +30,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description { sites: [{ domain, total, previous, change, days, last, add }] } */
+            /** @description { sites: [{ domain, total, previous, change, days, last, add, visits, bounceRate }] } */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -658,6 +658,73 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description { days, truncated, visitors } */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description An error: error (a sentence), code (stable, machine-readable) and hint (what to do next) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description An error: error (a sentence), code (stable, machine-readable) and hint (what to do next) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description An error: error (a sentence), code (stable, machine-readable) and hint (what to do next) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description An error: error (a sentence), code (stable, machine-readable) and hint (what to do next). Your daily limit of reads is used up; it starts again at 00:00 UTC */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description An error: error (a sentence), code (stable, machine-readable) and hint (what to do next) */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    stages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description { at, stages, axes, products, since, moves } */
             200: {
                 headers: {
                     [name: string]: unknown;

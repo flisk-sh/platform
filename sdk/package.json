@@ -1,6 +1,6 @@
 {
   "name": "@flisk-sh/sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "One small client for the public APIs of Flisk: AI, web search, computers for agents, checks and more. No dependencies.",
   "license": "MIT",
   "type": "module",

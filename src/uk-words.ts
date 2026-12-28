@@ -975,6 +975,7 @@ export const words: Record<string, string> = {
   'Gives the whole roadmap of developer tools as one JSON file.': 'Дає всю мапу інструментів розробника одним файлом JSON.',
   'Gives the list of sites made with AI models as one JSON file.': 'Дає список сайтів, зроблених моделями ШІ, одним файлом JSON.',
   'Makes a demo stack for one person.': 'Робить демо для однієї людини.',
+  'Puts the card of your site on other sites, and theirs on yours.': 'Показує картку твого сайту на інших сайтах, а їхні на твоєму.',
   'It works on your own computer.': 'Працює на твоєму комп’ютері.',
   'It is for reading and has no data to ask for.': 'Це для читання, даних для запитів тут немає.',
   'Agents use it through MCP.': 'Агенти користуються ним через MCP.',

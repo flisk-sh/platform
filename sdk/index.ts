@@ -25,6 +25,7 @@ import type { operations as Library } from './types/library.js';
 import type { operations as LinkPreview } from './types/link-preview.js';
 import type { operations as MailScore } from './types/mail-score.js';
 import type { operations as Maps } from './types/maps.js';
+import type { operations as Partners } from './types/partners.js';
 import type { operations as PinCheck } from './types/pin-check.js';
 import type { operations as Platform } from './types/platform.js';
 import type { operations as Ranker } from './types/ranker.js';
@@ -64,6 +65,8 @@ export interface FliskOptions {
   hostKey?: string;
   /** From https://analytics.flisk.si/tokens */
   analyticsKey?: string;
+  /** From https://partners.flisk.si/developers */
+  partnersKey?: string;
   /** Your own fetch, for tests or a proxy. */
   fetch?: (url: string, init: RequestInit) => Promise<Response>;
 }
@@ -125,6 +128,7 @@ export function createFlisk({ fetch: fetchFn = (url, init) => globalThis.fetch(u
   const search = <Call>(path: string, body?: unknown, { signal, ...query }: Signal & Record<string, unknown> = {}) => call<Answer<Call>>(`https://search.flisk.si/v1${path}`, { method: body ? 'POST' : 'GET', key: keys.searchKey, keyName: 'searchKey', query, body, signal });
   const host = <Call>(path: string, { signal }: Signal = {}) => call<Answer<Call>>(`https://host.flisk.si/v1${path}`, { key: keys.hostKey, keyName: 'hostKey', signal });
   const analytics = <Call>(path: string, { signal, ...query }: Signal & Record<string, unknown> = {}) => call<Answer<Call>>(`https://analytics.flisk.si/api${path}`, { key: keys.analyticsKey, keyName: 'analyticsKey', query, signal });
+  const partners = <Call>(path: string, { signal, body, method = 'GET' }: Sent = {}) => call<Answer<Call>>(`https://partners.flisk.si/v1${path}`, { method, key: keys.partnersKey, keyName: 'partnersKey', body, signal });
   /** One part of an address. `..` or nothing would lead to another call. */
   const id = (part: string) => {
     if (part === '' || part === '.' || part === '..') throw new FliskError(`"${part}" is not a name or an id.`, 0, 'bad_id');
@@ -320,6 +324,22 @@ export function createFlisk({ fetch: fetchFn = (url, init) => globalThis.fetch(u
       stats: (options?: Signal) => read<Jobs['getStats']>('https://jobs.flisk.si/api/stats', options),
       /** What happened last. */
       events: (options?: Signal) => read<Jobs['listEvents']>('https://jobs.flisk.si/api/events', options),
+    },
+    /** The card exchange of partners.flisk.si: your site shows other cards, and its own card is shown elsewhere. */
+    partners: {
+      /** The categories a site can have. No key. */
+      categories: (options?: Signal) => read<Partners['listCategories']>('https://partners.flisk.si/v1/categories', options),
+      /** Your sites. Needs partnersKey. */
+      sites: {
+        list: (options?: Signal) => partners<Partners['listSites']>('/sites', options),
+        get: async (site: string, options?: Signal) => partners<Partners['getSite']>(`/sites/${id(site)}`, options),
+        /** The page that will show our card. */
+        add: ({ signal, ...body }: Body<Partners['addSite']> & Signal) => partners<Partners['addSite']>('/sites', { method: 'POST', body, signal }),
+        /** The card waits until a person at Flisk says yes. */
+        saveCard: async (site: string, card: Body<Partners['saveCard']>, { signal }: Signal = {}) => partners<Partners['saveCard']>(`/sites/${id(site)}/card`, { method: 'POST', body: card, signal }),
+        /** Looks for our card on the page. */
+        check: async (site: string, { signal }: Signal = {}) => partners<Partners['checkSite']>(`/sites/${id(site)}/check`, { method: 'POST', signal }),
+      },
     },
     /** Whole lists, each one file. No key. */
     lists: {

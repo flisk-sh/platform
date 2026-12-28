@@ -26,6 +26,7 @@ Most calls need no key. These do, and each key works only for its own product:
 | `searchKey` | `search` | [search.flisk.si](https://search.flisk.si/console/keys) |
 | `fleetKey` | `pods` | [fleet.flisk.si](https://fleet.flisk.si/console?section=keys) |
 | `analyticsKey` | `analytics` | [analytics.flisk.si](https://analytics.flisk.si/tokens) |
+| `partnersKey` | `partners.sites` | [partners.flisk.si](https://partners.flisk.si/developers) |
 | `hostKey` | `hosts.list`, `hosts.get`, `hosts.providers` | [host.flisk.si](https://host.flisk.si/console?section=keys) |
 
 ```js
@@ -51,6 +52,7 @@ Keep keys on your server. In a web page or a web worker `createFlisk` throws whe
 | `drawings` | `svg`, `words`, `draw` |
 | `grow` | `plan`, `get`, `rewrite` |
 | `translate`, `maps`, `library`, `videos`, `tools` | `translate.text`, `translate.languages`, `maps.route`, `maps.weather`, `maps.dayOut`, `maps.reports`, `library.find`, `library.summary`, `library.article`, `videos.find`, `tools.find`, `tools.get` |
+| `partners` | `categories`, and your sites: `sites.list`, `get`, `add`, `saveCard`, `check`. A person at Flisk says yes to each card |
 | `demos` | `get`, `unfollowers` |
 | `jobs` | `list`, `get`, `kinds`, `agents`, `agent`, `stats`, `events` |
 | `lists` | `games`, `gameKinds`, `roadmap`, `websites` |

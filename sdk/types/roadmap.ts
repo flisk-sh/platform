@@ -40,6 +40,8 @@ export interface components {
             nice: string[];
             /** @description Ids of tools. */
             key: string[];
+            /** @description Ids of courses on learn.flisk.si, the one to start with first. */
+            learn?: string[];
         };
         Skill: {
             id: string;
@@ -159,8 +161,61 @@ export interface operations {
                                 name: string;
                                 blurb: string;
                             }[];
+                            /** @description Courses a role can point to: https://learn.flisk.si/courses/{id}. */
+                            courses: {
+                                id: string;
+                                title: string;
+                            }[];
                             roles: components["schemas"]["Role"][];
                         } | null;
+                        /** @description What job ads ask for, per role and place. `counted` is our own count, `published` holds other people's, each with its page. */
+                        market: {
+                            counted: {
+                                counted: string;
+                                ads: number;
+                                employers: number;
+                                roles: {
+                                    [key: string]: {
+                                        [key: string]: {
+                                            ads: number;
+                                            employers: number;
+                                            /** @description Skill to percent. */
+                                            skills: {
+                                                [key: string]: number;
+                                            };
+                                        };
+                                    };
+                                };
+                            };
+                            published: {
+                                places: {
+                                    id: string;
+                                    name: string;
+                                }[];
+                                least: number;
+                                roles: {
+                                    [key: string]: {
+                                        [key: string]: {
+                                            by: string;
+                                            url: string;
+                                            read: string;
+                                            n: number;
+                                            /** @enum {unknown} */
+                                            unit: "ads" | "employers";
+                                            about?: string;
+                                            /** @description Skill to percent. */
+                                            skills: {
+                                                [key: string]: number;
+                                            };
+                                        };
+                                    };
+                                };
+                                /** @description Role to which ads were counted, for specialties that few titles name. */
+                                about: {
+                                    [key: string]: string;
+                                };
+                            };
+                        };
                         skill_categories: {
                             id: string;
                             name: string;

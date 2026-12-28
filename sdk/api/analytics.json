@@ -20,10 +20,10 @@
       "get": {
         "operationId": "listSites",
         "summary": "List your sites",
-        "description": "Your sites with visitors in total and per day for the last 30 days, the 30 before, and languages your visitors ask for that the site could add. Past your daily limit of reads the numbers are 0 and note says so.",
+        "description": "Your sites with visitors in total and per day for the last 30 days, the 30 before, and languages your visitors ask for that the site could add, and visits with the bounce rate (null when there are none). Past your daily limit of reads the numbers are 0 and note says so.",
         "responses": {
           "200": {
-            "description": "{ sites: [{ domain, total, previous, change, days, last, add }] }",
+            "description": "{ sites: [{ domain, total, previous, change, days, last, add, visits, bounceRate }] }",
             "content": {
               "application/json": {
                 "schema": {
@@ -888,6 +888,84 @@
         "responses": {
           "200": {
             "description": "{ days, truncated, visitors }",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "An error: error (a sentence), code (stable, machine-readable) and hint (what to do next)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "An error: error (a sentence), code (stable, machine-readable) and hint (what to do next)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "An error: error (a sentence), code (stable, machine-readable) and hint (what to do next)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "An error: error (a sentence), code (stable, machine-readable) and hint (what to do next). Your daily limit of reads is used up; it starts again at 00:00 UTC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "An error: error (a sentence), code (stable, machine-readable) and hint (what to do next)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stages": {
+      "get": {
+        "operationId": "stages",
+        "summary": "The stage of every Flisk product",
+        "description": "Only for the people who run Flisk, signed in or with their key. Everything the chart on /stages is drawn from.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "{ at, stages, axes, products, since, moves }",
             "content": {
               "application/json": {
                 "schema": {

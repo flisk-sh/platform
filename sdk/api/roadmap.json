@@ -340,6 +340,26 @@
                                 "additionalProperties": false
                               }
                             },
+                            "courses": {
+                              "type": "array",
+                              "description": "Courses a role can point to: https://learn.flisk.si/courses/{id}.",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "title"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
                             "roles": {
                               "type": "array",
                               "items": {
@@ -349,6 +369,7 @@
                           },
                           "required": [
                             "groups",
+                            "courses",
                             "roles"
                           ],
                           "additionalProperties": false
@@ -357,6 +378,157 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "market": {
+                      "type": "object",
+                      "properties": {
+                        "counted": {
+                          "type": "object",
+                          "properties": {
+                            "counted": {
+                              "type": "string"
+                            },
+                            "ads": {
+                              "type": "integer"
+                            },
+                            "employers": {
+                              "type": "integer"
+                            },
+                            "roles": {
+                              "type": "object",
+                              "additionalProperties": {
+                                "type": "object",
+                                "additionalProperties": {
+                                  "type": "object",
+                                  "properties": {
+                                    "ads": {
+                                      "type": "integer"
+                                    },
+                                    "employers": {
+                                      "type": "integer"
+                                    },
+                                    "skills": {
+                                      "type": "object",
+                                      "description": "Skill to percent.",
+                                      "additionalProperties": {
+                                        "type": "integer"
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "ads",
+                                    "employers",
+                                    "skills"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            }
+                          },
+                          "required": [
+                            "counted",
+                            "ads",
+                            "employers",
+                            "roles"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "published": {
+                          "type": "object",
+                          "properties": {
+                            "places": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "least": {
+                              "type": "integer"
+                            },
+                            "roles": {
+                              "type": "object",
+                              "additionalProperties": {
+                                "type": "object",
+                                "additionalProperties": {
+                                  "type": "object",
+                                  "properties": {
+                                    "by": {
+                                      "type": "string"
+                                    },
+                                    "url": {
+                                      "type": "string"
+                                    },
+                                    "read": {
+                                      "type": "string"
+                                    },
+                                    "n": {
+                                      "type": "integer"
+                                    },
+                                    "unit": {
+                                      "enum": [
+                                        "ads",
+                                        "employers"
+                                      ]
+                                    },
+                                    "about": {
+                                      "type": "string"
+                                    },
+                                    "skills": {
+                                      "type": "object",
+                                      "description": "Skill to percent.",
+                                      "additionalProperties": {
+                                        "type": "integer"
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "by",
+                                    "url",
+                                    "read",
+                                    "n",
+                                    "unit",
+                                    "skills"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "about": {
+                              "type": "object",
+                              "description": "Role to which ads were counted, for specialties that few titles name.",
+                              "additionalProperties": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "places",
+                            "least",
+                            "roles",
+                            "about"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "counted",
+                        "published"
+                      ],
+                      "additionalProperties": false,
+                      "description": "What job ads ask for, per role and place. `counted` is our own count, `published` holds other people's, each with its page."
                     },
                     "skill_categories": {
                       "type": "array",
@@ -413,6 +585,7 @@
                     "github",
                     "github_fetched",
                     "roles",
+                    "market",
                     "skill_categories",
                     "skills",
                     "skill_evals",
@@ -552,6 +725,13 @@
           "key": {
             "type": "array",
             "description": "Ids of tools.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "learn": {
+            "type": "array",
+            "description": "Ids of courses on learn.flisk.si, the one to start with first.",
             "items": {
               "type": "string"
             }

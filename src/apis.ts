@@ -129,6 +129,11 @@ export const APIS: Api[] = [
     docs: 'https://websites.flisk.si/openapi.json', isOpenApi: true, code: () => ({ path: '/sites.json' }),
   },
   {
+    host: 'partners.flisk.si', name: 'Flisk Partners', does: 'Puts the card of your site on other sites, and theirs on yours.',
+    key: { href: 'https://partners.flisk.si/developers', env: 'FLISK_PARTNERS_KEY' }, docs: 'https://partners.flisk.si/openapi.json', isOpenApi: true,
+    code: () => ({ path: '/v1/sites' }),
+  },
+  {
     host: 'demo.flisk.si', name: 'Personal Demos', does: 'Makes a demo stack for one person.',
     docs: 'https://demo.flisk.si/openapi.json', isOpenApi: true, code: () => ({ path: '/v1/demo?user=ada&q=shop' }),
   },
