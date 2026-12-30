@@ -13,3 +13,8 @@ test('the Usage screen says Requests, Input tokens and Output tokens', () => {
   }
   for (const old of ['Calls:', 'Tokens you sent', 'Tokens in the answers']) expect(page).not.toContain(old);
 });
+
+test('the three numbers on top have their Ukrainian lines', () => {
+  const uk = read('../src/uk-words.ts');
+  for (const word of ['Requests', 'Tokens', 'Cost', 'Inference and Search', 'Inference and Chat', 'Paid by Flisk']) expect(uk).toMatch(new RegExp(`\\n  '?${word}'?:`));
+});

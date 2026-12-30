@@ -1,5 +1,7 @@
 // What the person used across Flisk in the last 30 days, from the numbers the services keep today (docs/adr/0028 and 0030).
 import { lazy, Suspense, type ReactNode } from 'react';
+import { Card } from '@astryxdesign/core/Card';
+import { Grid } from '@astryxdesign/core/Grid';
 import { Link } from '@astryxdesign/core/Link';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { VStack } from '@astryxdesign/core/Stack';
@@ -38,6 +40,13 @@ export const aboutChat = ({ cost }: NonNullable<UsageAnswer['chat']>) => [
   'Only answers of the free AI of Flisk are counted, not its backups or your own key',
 ].filter((t) => typeof t === 'string');
 
+/** The three numbers on top, the same on every Flisk site (flisk-sh/.github ADR-0022). A sum with a part missing is not shown. */
+export const totalsOf = ({ ai, search, chat, cost }: Pick<UsageAnswer, 'ai' | 'search' | 'chat' | 'cost'>) => [
+  { name: 'Requests', value: ai && search ? numberOf(ai.requests + search.calls) : NO_ANSWER, about: 'Inference and Search' },
+  { name: 'Tokens', value: ai && chat ? numberOf(ai.input + ai.output + chat.tokens) : NO_ANSWER, about: 'Inference and Chat' },
+  { name: 'Cost', value: cost && chat ? aiCostOf({ usd: cost.usd + chat.cost.usd, isPart: cost.isPart || chat.cost.isPart }) : NO_ANSWER, about: cost?.since ? `Paid by Flisk, counted from ${shortDay(cost.since)}` : 'Paid by Flisk' },
+];
+
 /** What the estimate leaves out, each as a sentence of its own. */
 export const leftOut = ({ unpriced, unknown, isCut }: NonNullable<UsageAnswer['computers']>) => [
   unknown && `Not in it, because Fleet did not see them stop: ${unknown}`,
@@ -54,9 +63,26 @@ function Row({ name, href, amount, children }: { name: string; href: string; amo
 const Note = ({ children }: { children: string }) => <Text type="supporting" color="secondary" hasTabularNumbers>{children}</Text>;
 const Head = ({ title, about }: { title: string; about: string }) => <VStack gap={0.5}><Heading level={2}>{title}</Heading><Text color="secondary">{about}</Text></VStack>;
 
+function Totals(data: UsageAnswer) {
+  return (
+    <Grid columns={{ minWidth: 200, max: 3 }} gap={4}>
+      {totalsOf(data).map((t) => (
+        <Card key={t.name} padding={4}>
+          <VStack gap={1}>
+            <Text color="secondary">{t.name}</Text>
+            <Text size="2xl" weight="semibold" hasTabularNumbers>{t.value}</Text>
+            <Text type="supporting" color="secondary">{t.about}</Text>
+          </VStack>
+        </Card>
+      ))}
+    </Grid>
+  );
+}
+
 function Numbers({ ai, search, computers, cost, chat }: UsageAnswer) {
   return (
     <>
+      <Totals ai={ai} search={search} computers={computers} cost={cost} chat={chat} />
       {ai && ai.input + ai.output > 0 && (
         <VStack gap={3}>
           <Heading level={2}>AI tokens for each day</Heading>
