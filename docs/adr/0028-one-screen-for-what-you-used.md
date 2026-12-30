@@ -1,6 +1,6 @@
 # 0028. One screen for what you used
 
-Status: Proposed (2026-12-30). The first step of [flisk-sh/connectors ADR 0177](https://github.com/flisk-sh/connectors/blob/main/docs/adr/0177-usage-and-wallet.md). Builds on [0017](0017-one-menu-the-screens-move-in-the-services-stay.md).
+Status: Accepted (2026-12-30, by Kate). The first step of [flisk-sh/connectors ADR 0177](https://github.com/flisk-sh/connectors/blob/main/docs/adr/0177-usage-and-wallet.md). Builds on [0017](0017-one-menu-the-screens-move-in-the-services-stay.md).
 
 ## In short
 
