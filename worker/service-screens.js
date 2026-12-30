@@ -227,8 +227,8 @@ export function computerUse(pods, now) {
   return sum;
 }
 
-/** The first whole day that Inference reported to Flisk Usage. */
-export const COUNTED_FROM = '2026-12-31';
+/** The day that Inference began to report to Flisk Usage. */
+export const COUNTED_FROM = '2026-12-30';
 
 /** What the AI of Inference cost Flisk at list price, and how much of it ran on the person's own keys, from the rows of Flisk Usage. */
 export function aiCost(days, now) {
