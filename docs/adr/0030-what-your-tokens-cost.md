@@ -9,6 +9,8 @@ Status: Accepted (2026-12-30, by Kate, with flisk-sh/connectors "Flisk Usage and
 
 ## Decision
 
+- **Flisk Chat has a line from Flisk Usage alone**, because Chat keeps no tokens of its own. Its backup models and own keys are not in it, and the line says so.
+
 1. **Usage is asked beside Inference, Search and Fleet, not instead of them.** Usage starts empty and only Inference reports to it, so reading it alone would hide 30 days that the other three already know. A product moves over when it has reported to Usage for 30 days.
 2. **What Flisk pays and what the person pays are never added.** The same holds for the third kind, a plan, which no line shows yet. Tokens on own keys have no dollars, because Usage knows only Cloudflare's prices.
 3. **The day the count began is named** while it is inside the 30 days. It is a date in the code (`COUNTED_FROM`), not the person's first use.

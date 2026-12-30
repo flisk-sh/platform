@@ -227,12 +227,12 @@ export function computerUse(pods, now) {
   return sum;
 }
 
-/** The day that Inference began to report to Flisk Usage. */
+/** The day that Inference began to report to Flisk Usage, for itself and for Chat. */
 export const COUNTED_FROM = '2026-12-30';
 
-/** What the AI of Inference cost Flisk at list price, and how much of it ran on the person's own keys, from the rows of Flisk Usage. */
-export function aiCost(days, now) {
-  const rows = days.filter((d) => d.app === 'inference');
+/** What the AI of one product cost Flisk at list price, and how much of it ran on the person's own keys, from the rows of Flisk Usage. */
+export function aiCost(days, now, app = 'inference') {
+  const rows = days.filter((d) => d.app === app);
   const flisk = rows.filter((d) => d.pays === 'flisk');
   return {
     usd: total(flisk, 'usd'), isPart: flisk.some((d) => typeof d.usd !== 'number'), isNone: !flisk.length,
@@ -260,6 +260,8 @@ export function usage(env, who, now) {
         // Fleet's list ends at 100 computers, so an older one can be missing.
         computers: fleet && { ...computerUse(fleet.pods, now), isCut: fleet.pods.length >= 100 },
         cost: counted && aiCost(counted.days, now),
+        // Chat keeps no tokens of its own: Inference tells Flisk Usage about its answers.
+        chat: counted && { tokens: total(counted.days.filter((d) => d.app === 'chat' && d.meter.startsWith('tokens_')), 'amount'), cost: aiCost(counted.days, now, 'chat') },
       };
     },
   };

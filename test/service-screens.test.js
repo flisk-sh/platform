@@ -3,7 +3,7 @@ import { decodeJwt } from 'jose';
 import { compare } from '../src/pages/Visitors.tsx';
 import { nextName } from '../src/pages/Keys.tsx';
 import { countsOf } from '../src/pages/Search.tsx';
-import { aboutCost, costOf, dollarsOf, leftOut } from '../src/pages/Usage.tsx';
+import { aboutChat, aboutCost, costOf, dollarsOf, leftOut } from '../src/pages/Usage.tsx';
 import { handle } from '../worker/index.ts';
 import { aiCost, COUNTED_FROM } from '../worker/service-screens.js';
 import { callersWithKeys, verifyServiceJwt } from '../worker/service-jwt.js';
@@ -216,7 +216,7 @@ describe('Usage', () => {
     INFERENCE: fake({ 'GET /api/usage': { ...usage, daily: [{ date: '2027-01-13', requests: 2, input: 10, output: 5 }, { date: '2027-01-14', requests: 5, input: 1, output: 1 }] } }),
     SEARCH: fake({ 'GET /service/keys': { keys: [{ id: 'k', name: 'never shown' }], days: [{ day: '2027-01-13', keyId: 'k', calls: 3 }, { day: '2027-01-14', keyId: 'k', calls: 4 }] } }),
     FLEET: fake({ 'GET /v1/pods': { pods: [pod({ status: 'stopped', stopped: iso(NOW - 3 * HOUR) })] } }),
-    USAGE: fake({ 'GET /service/usage': { days: [row({ day: '2027-01-14', usd: 0.02 }), row({ day: '2027-01-13', usd: 0.01 }), row({ pays: 'own_account', usd: null, amount: 40 }), row({ pays: 'own_account', meter: 'calls', usd: null, amount: 3 }), row({ pays: 'plan', usd: 9 }), row({ app: 'chat', usd: 9 })] } }),
+    USAGE: fake({ 'GET /service/usage': { days: [row({ day: '2027-01-14', usd: 0.02 }), row({ day: '2027-01-13', usd: 0.01 }), row({ pays: 'own_account', usd: null, amount: 40 }), row({ pays: 'own_account', meter: 'calls', usd: null, amount: 3 }), row({ pays: 'plan', usd: 9 }), row({ app: 'chat', usd: 9, amount: 500 }), row({ app: 'chat', meter: 'calls', usd: null, amount: 2 })] } }),
     ...over,
   });
   const read = async (over) => call('GET', '/api/usage', makeEnv(services(over)));
@@ -233,7 +233,8 @@ describe('Usage', () => {
     expect(Object.values(all).flatMap((s) => s.calls.map((c) => c.action)).sort()).toEqual(['key_list', 'pod_list', 'usage_read', 'usage_read']);
   });
   test('what Flisk paid, what ran on own keys and other products are never added together', async () => {
-    const { cost } = (await read()).body;
+    const { cost, chat } = (await read()).body;
+    expect(chat).toMatchObject({ tokens: 500, cost: { usd: 9 } });
     expect(cost).toMatchObject({ isPart: false, isNone: false, ownTokens: 40 });
     expect(cost.usd).toBeCloseTo(0.03);
     const costs = async (USAGE) => (await read({ USAGE })).body.cost;
@@ -280,6 +281,9 @@ describe('Usage', () => {
     expect(aboutCost({ ...cost, isPart: true, ownTokens: 1000, since: '2026-12-31' })).toHaveLength(4);
     expect(aboutCost({ ...cost, usd: 0, isPart: true })).toEqual(['What it cost Flisk at list prices: Cost not known']);
     expect(aboutCost({ ...cost, usd: 0, isNone: true, since: '2026-12-31' })).toEqual([]);
+    // Chat with nothing counted still says from when, and what is not in it.
+    expect(aboutChat({ tokens: 0, cost: { ...cost, usd: 0, isNone: true, since: '2026-12-30' } })).toHaveLength(2);
+    expect(aboutChat({ tokens: 5, cost: { ...cost, since: null } })).toHaveLength(2);
     expect(aboutCost(null)).toEqual(['What it cost Flisk: no answer right now']);
     expect(leftOut({ unpriced: 0, unknown: 2, isCut: true })).toEqual(['Not in it, because Fleet did not see them stop: 2', 'Only your last 100 computers are counted']);
   });

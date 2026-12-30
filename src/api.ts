@@ -111,6 +111,7 @@ export interface UsageAnswer {
   search: { calls: number } | null;
   computers: { count: number; hours: number; /** At list price. */ usd: number; unpriced: number; /** Fleet did not see these end, so they have no price. */ unknown: number; /** Fleet's list was full. */ isCut: boolean } | null;
   cost: AiCost | null;
+  chat: { tokens: number; cost: AiCost } | null;
 }
 
 interface Top { name: string; visitors: number }

@@ -1129,8 +1129,10 @@ export const words: Record<string, string> = {
   'Only your last 100 computers are counted': 'Враховано лише останні 100 твоїх комп’ютерів',
   'What it cost Flisk at list prices: {}': 'Скільки це коштувало Flisk за цінами з прайсу: {0}',
   'What it cost Flisk: no answer right now': 'Скільки це коштувало Flisk: зараз немає відповіді',
+  'Tokens and cost are counted from {}': 'Токени й вартість враховано від {0}',
   'Costs are counted from {}': 'Вартість враховано від {0}',
   'Some of it has no known price and is not in the sum': 'Ціна частини невідома, тож її немає в сумі',
   'Not free, because they ran on your own keys: {}': 'Не безкоштовно, бо працювали на твоїх ключах: {0}',
-  'Flisk Chat, Flisk Code and Flisk Host are not counted here yet.': 'Flisk Chat, Flisk Code і Flisk Host тут ще не враховано.',
+  'Only answers of the free AI of Flisk are counted, not its backups or your own key': 'Враховано лише відповіді безкоштовного ШІ від Flisk, без його резервних моделей і твого власного ключа',
+  'Flisk Code and Flisk Host are not counted here yet.': 'Flisk Code і Flisk Host тут ще не враховано.',
 };

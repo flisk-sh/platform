@@ -31,6 +31,13 @@ export const aboutCost = (cost: AiCost | null) => (cost ? [
   cost.since && !(cost.isNone && !cost.ownTokens) && `Costs are counted from ${shortDay(cost.since)}`,
 ] : ['What it cost Flisk: no answer right now']).filter((t) => typeof t === 'string');
 
+/** Chat has no other count, so its tokens begin on that day too, and a 0 says what is not in it. */
+export const aboutChat = ({ cost }: NonNullable<UsageAnswer['chat']>) => [
+  ...aboutCost({ ...cost, since: null }),
+  cost.since && `Tokens and cost are counted from ${shortDay(cost.since)}`,
+  'Only answers of the free AI of Flisk are counted, not its backups or your own key',
+].filter((t) => typeof t === 'string');
+
 /** What the estimate leaves out, each as a sentence of its own. */
 export const leftOut = ({ unpriced, unknown, isCut }: NonNullable<UsageAnswer['computers']>) => [
   unknown && `Not in it, because Fleet did not see them stop: ${unknown}`,
@@ -47,7 +54,7 @@ function Row({ name, href, amount, children }: { name: string; href: string; amo
 const Note = ({ children }: { children: string }) => <Text type="supporting" color="secondary" hasTabularNumbers>{children}</Text>;
 const Head = ({ title, about }: { title: string; about: string }) => <VStack gap={0.5}><Heading level={2}>{title}</Heading><Text color="secondary">{about}</Text></VStack>;
 
-function Numbers({ ai, search, computers, cost }: UsageAnswer) {
+function Numbers({ ai, search, computers, cost, chat }: UsageAnswer) {
   return (
     <>
       {ai && ai.input + ai.output > 0 && (
@@ -63,6 +70,9 @@ function Numbers({ ai, search, computers, cost }: UsageAnswer) {
           {ai && <><Note>{`Requests: ${numberOf(ai.requests)}`}</Note><Note>{`Tokens you sent: ${numberOf(ai.input)}`}</Note><Note>{`Tokens in the answers: ${numberOf(ai.output)}`}</Note></>}
           {ai && aboutCost(cost).map((t) => <Note key={t}>{t}</Note>)}
         </Row>
+        <Row name="Flisk Chat" href="https://chat.flisk.si/" amount={chat ? `Tokens: ${numberOf(chat.tokens)}` : NO_ANSWER}>
+          {chat && aboutChat(chat).map((t) => <Note key={t}>{t}</Note>)}
+        </Row>
         <Row name="Flisk Search" href="https://search.flisk.si/console" amount={search ? `Calls: ${numberOf(search.calls)}` : NO_ANSWER} />
       </List>
       <List hasDividers edge="flush" header={<Head title="On your own accounts" about="You pay the provider, and Flisk adds no fee" />}>
@@ -77,7 +87,7 @@ function Numbers({ ai, search, computers, cost }: UsageAnswer) {
           )}
         </Row>
       </List>
-      <Text color="secondary">Flisk Chat, Flisk Code and Flisk Host are not counted here yet.</Text>
+      <Text color="secondary">Flisk Code and Flisk Host are not counted here yet.</Text>
     </>
   );
 }

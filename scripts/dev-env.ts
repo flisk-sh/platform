@@ -145,7 +145,7 @@ const FLEET = {
 const USAGE = {
   fetch: async () => {
     const row = { app: 'inference', meter: 'tokens_in', model: 'invented', amount: 9000 };
-    return Response.json({ days: [{ ...row, day: ago(3 * DAY).slice(0, 10), pays: 'flisk', usd: 0.034 }, { ...row, day: ago(DAY).slice(0, 10), pays: 'flisk', usd: null }, { ...row, day: ago(DAY).slice(0, 10), pays: 'own_account', usd: null }] });
+    return Response.json({ days: [{ ...row, day: ago(3 * DAY).slice(0, 10), pays: 'flisk', usd: 0.034 }, { ...row, day: ago(DAY).slice(0, 10), pays: 'flisk', usd: null }, { ...row, day: ago(DAY).slice(0, 10), pays: 'own_account', usd: null }, { ...row, app: 'chat', day: ago(DAY).slice(0, 10), pays: 'flisk', amount: 21000, usd: 0.012 }] });
   },
 };
 const SEARCH = {
