@@ -1,4 +1,4 @@
-// What the screens "AI and keys", "Visitors", "Computers", "MCP" and "Search" ask the services for (docs/adr/0017, 0021 and 0022). `read` looks; `create` and
+// What the screens "AI and keys", "Visitors", "Computers", "MCP", "Search" and "Usage" ask the services for (docs/adr/0017, 0021, 0022 and 0028). `read` looks; `create` and
 // `remove` act, so index.ts asks for a fresh sign-in first. Each passes on only what its screen shows.
 import { analyticsDomain, parseSite, tagCounts } from './hosts.js';
 import { ServiceError, serviceCaller } from './service-call.js';
@@ -173,6 +173,49 @@ export function sites(env, who, now) {
       if (typeof body.id !== 'string' || !SITE_ID.test(body.id)) throw notFound();
       await call('page_read_again', { id: body.id, body: { url } });
       return { asked: true };
+    },
+  };
+}
+
+const DAY = 86_400_000;
+export const USAGE_DAYS = 30;
+
+/** What the computers of the last 30 days cost at list price. Fleet does not see every end: one without a known end is only counted in `unknown`. */
+export function computerUse(pods, now) {
+  const from = now - USAGE_DAYS * DAY;
+  const sum = { count: 0, hours: 0, usd: 0, unpriced: 0, unknown: 0 };
+  for (const p of pods) {
+    if (p.status === 'failed' || p.provider === 'demo') continue;
+    const started = Date.parse(p.started);
+    const end = p.status === 'stopped' ? Date.parse(p.stopped) : p.status === 'running' ? now : null;
+    if (end === null) { if (started >= from) sum.unknown += 1; continue; }
+    const hours = (Math.min(end, now) - Math.max(started, from)) / 3_600_000;
+    if (!(hours > 0)) continue;
+    sum.count += 1;
+    sum.hours += hours;
+    if (typeof p.pricePerHour === 'number') sum.usd += hours * p.pricePerHour;
+    else sum.unpriced += 1;
+  }
+  return sum;
+}
+
+const total = (rows, of) => rows.reduce((n, r) => n + (r[of] ?? 0), 0);
+
+/** What the person used in the last 30 days, from each service that counts it. One that does not answer is null, and the others still show. @returns {Acts} */
+export function usage(env, who, now) {
+  const ask = (service, action) => serviceCaller(service, env, who, now)(action);
+  return {
+    async read() {
+      const asked = await Promise.allSettled([ask(INFERENCE, 'usage_read'), ask(SEARCH, 'key_list'), ask(FLEET, 'pod_list')]);
+      const [first] = asked;
+      if (first?.status === 'rejected' && asked.every((a) => a.status === 'rejected')) throw first.reason;
+      const [ai, found, fleet] = asked.map((a) => (a.status === 'fulfilled' ? a.value : null));
+      return {
+        ai: ai && { requests: total(ai.daily, 'requests'), input: total(ai.daily, 'input'), output: total(ai.daily, 'output'), daily: ai.daily.map(({ date, input = 0, output = 0 }) => ({ date, input, output })) },
+        search: found && { calls: total(found.days ?? [], 'calls') },
+        // Fleet's list ends at 100 computers, so an older one can be missing.
+        computers: fleet && { ...computerUse(fleet.pods ?? [], now), isCut: (fleet.pods ?? []).length >= 100 },
+      };
     },
   };
 }

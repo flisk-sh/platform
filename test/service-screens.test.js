@@ -3,6 +3,7 @@ import { decodeJwt } from 'jose';
 import { compare } from '../src/pages/Visitors.tsx';
 import { nextName } from '../src/pages/Keys.tsx';
 import { countsOf } from '../src/pages/Search.tsx';
+import { dollarsOf, leftOut } from '../src/pages/Usage.tsx';
 import { handle } from '../worker/index.ts';
 import { callersWithKeys, verifyServiceJwt } from '../worker/service-jwt.js';
 import { sessionCookie } from './session.js';
@@ -202,5 +203,58 @@ describe('Search', () => {
     const site = { id: 's', address: 'https://a.com/', isProven: true, isApp: false, pages: { in: 2, waiting: 0, out: 1 } };
     expect(countsOf(site)).toEqual(['Pages in Search: 2', 'Left out: 1']);
     expect(countsOf({ ...site, isProven: false, pages: null })).toEqual(['Not read yet: show first that it is yours']);
+  });
+});
+
+describe('Usage', () => {
+  const HOUR = 3600_000;
+  const iso = (ms) => new Date(ms).toISOString();
+  const pod = (over) => ({ id: 'x', provider: 'e2b', cpu: 1, ram: 2, pricePerHour: 0.1, started: iso(NOW - 5 * HOUR), stopped: null, gone: null, ...over });
+  const services = (over = {}) => ({
+    INFERENCE: fake({ 'GET /api/usage': { ...usage, daily: [{ date: '2027-01-13', requests: 2, input: 10, output: 5 }, { date: '2027-01-14', requests: 5, input: 1, output: 1 }] } }),
+    SEARCH: fake({ 'GET /service/keys': { keys: [{ id: 'k', name: 'never shown' }], days: [{ day: '2027-01-13', keyId: 'k', calls: 3 }, { day: '2027-01-14', keyId: 'k', calls: 4 }] } }),
+    FLEET: fake({ 'GET /v1/pods': { pods: [pod({ status: 'stopped', stopped: iso(NOW - 3 * HOUR) })] } }),
+    ...over,
+  });
+  const read = async (over) => call('GET', '/api/usage', makeEnv(services(over)));
+
+  test('adds up the last 30 days, with calls that the services already allow', async () => {
+    const all = services();
+    const { body } = await call('GET', '/api/usage', makeEnv(all));
+    expect(body.ai).toEqual({ requests: 7, input: 11, output: 6, daily: [{ date: '2027-01-13', input: 10, output: 5 }, { date: '2027-01-14', input: 1, output: 1 }] });
+    expect(body.search).toEqual({ calls: 7 });
+    expect(body.computers).toMatchObject({ count: 1, unpriced: 0, unknown: 0, isCut: false });
+    expect(body.computers.hours).toBeCloseTo(2);
+    expect(body.computers.usd).toBeCloseTo(0.2);
+    expect(JSON.stringify(body)).not.toContain('never shown');
+    expect(Object.values(all).flatMap((s) => s.calls.map((c) => c.action)).sort()).toEqual(['key_list', 'pod_list', 'usage_read']);
+  });
+  test('only the hours inside the 30 days have a price, and an end that nobody saw has none', async () => {
+    const pods = [
+      pod({ status: 'running', started: iso(NOW - HOUR / 2) }),
+      pod({ status: 'stopped', started: iso(NOW - 31 * DAY), stopped: iso(NOW - 30 * DAY + HOUR) }),
+      pod({ status: 'stopped', started: iso(NOW - 40 * DAY), stopped: iso(NOW - 35 * DAY) }),
+      pod({ status: 'stopped', pricePerHour: null, stopped: iso(NOW - 4 * HOUR) }),
+      pod({ status: 'likely-stopped' }), pod({ status: 'gone', gone: iso(NOW - HOUR) }), pod({ status: 'likely-stopped', started: iso(NOW - 31 * DAY) }),
+      pod({ status: 'failed', id: null }), pod({ status: 'stopped', provider: 'demo', stopped: iso(NOW) }),
+    ];
+    const { computers } = (await read({ FLEET: fake({ 'GET /v1/pods': { pods } }) })).body;
+    expect(computers).toMatchObject({ count: 3, unpriced: 1, unknown: 2 });
+    expect(computers.hours).toBeCloseTo(2.5);
+    expect(computers.usd).toBeCloseTo(0.15);
+    expect((await read({ FLEET: fake({ 'GET /v1/pods': { pods: Array(100).fill(pod({ status: 'failed' })) } }) })).body.computers.isCut).toBe(true);
+  });
+  test('a service that does not answer leaves the others, and only silence from all is a failure', async () => {
+    const down = fake({ });
+    const some = await read({ INFERENCE: down });
+    expect([some.status, some.body.ai, some.body.search]).toEqual([200, null, { calls: 7 }]);
+    const none = await read({ INFERENCE: undefined, SEARCH: undefined, FLEET: undefined });
+    expect([none.status, typeof none.body.error]).toEqual([503, 'string']);
+    expect((await call('POST', '/api/usage', makeEnv(services()), { body: {} })).status).toBe(405);
+    expect((await call('GET', '/api/usage', makeEnv(services()), { anonymous: true })).status).toBe(401);
+  });
+  test('the estimate says that it is one, and what it leaves out', () => {
+    expect([dollarsOf(0), dollarsOf(0.004), dollarsOf(1.236)]).toEqual(['About $0.00', 'Under $0.01', 'About $1.24']);
+    expect(leftOut({ unpriced: 0, unknown: 2, isCut: true })).toEqual(['Not in it, because Fleet did not see them stop: 2', 'Only your last 100 computers are counted']);
   });
 });

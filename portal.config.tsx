@@ -1,7 +1,7 @@
 // Flisk Platform: its name, its menu and its screens. The frame around them is the kit (docs/adr/0008).
 import { lazy } from 'react';
-import { CodeBracketIcon, CodeBracketSquareIcon, CommandLineIcon, CpuChipIcon, QuestionMarkCircleIcon, DocumentTextIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
-import { CodeBracketSquareIcon as CodeSolid } from '@heroicons/react/24/solid';
+import { BanknotesIcon, CodeBracketIcon, CodeBracketSquareIcon, CommandLineIcon, CpuChipIcon, QuestionMarkCircleIcon, DocumentTextIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
+import { BanknotesIcon as UsageSolid, CodeBracketSquareIcon as CodeSolid } from '@heroicons/react/24/solid';
 import { definePortal } from './kit/config.ts';
 import { ProjectsProvider, useLive } from './src/projects.tsx';
 
@@ -17,6 +17,7 @@ export default definePortal({
   menu: [
     { title: 'Platform', isTitleHidden: true, items: [
       { label: 'MCP', to: '/agents', icon: CpuChipIcon, picture: 'connectors' },
+      { label: 'Usage', to: '/usage', icon: BanknotesIcon, selectedIcon: UsageSolid, picture: 'usage' },
       { label: 'Developer tools', icon: CodeBracketSquareIcon, selectedIcon: CodeSolid, picture: 'code', items: [
         { label: 'Start a project', to: '/start' }, { label: 'SDK and API', to: '/developers' }, { label: 'Compare clouds', to: '/compare' }, { label: 'Practice', to: '/practice' },
         { label: 'Other Flisk sites', to: '/services' }] },
@@ -42,6 +43,7 @@ export default definePortal({
     { path: '/computers', title: 'Computers', page: Choose, words: ['fleet', 'agents', 'pods', 'комп’ютери', 'агенти'], needsSignIn: true },
     { path: '/agents', title: 'MCP', page: lazy(() => import('./src/pages/Mcp.tsx')), words: ['agents', 'connectors', 'cabinet', 'claude', 'cursor', 'tools', 'агенти', 'кабінет', 'інструменти'], needsSignIn: true },
     { path: '/search', title: 'Search', page: lazy(() => import('./src/pages/Search.tsx')), words: ['index', 'sites', 'sitemap', 'api', 'keys', 'exa', 'пошук', 'сайти', 'індексація'], needsSignIn: true },
+    { path: '/usage', title: 'Usage', page: lazy(() => import('./src/pages/Usage.tsx')), words: ['tokens', 'cost', 'money', 'spend', 'price', 'bill', 'використання', 'токени', 'витрати', 'гроші'], needsSignIn: true },
     { path: '/services', title: 'Other Flisk sites', page: lazy(() => import('./src/pages/Services.tsx')), words: ['products', 'catalog', 'сервіси', 'продукти'] },
     { path: '/developers', title: 'SDK and API', page: lazy(() => import('./src/pages/Connect.tsx')), words: ['code', 'keys', 'developer', 'код', 'ключі'] },
     { path: '/apis', title: 'APIs', page: lazy(() => import('./src/pages/Apis.tsx')), words: ['api', 'openapi', 'keys', 'curl', 'search', 'апі', 'ключі'] },

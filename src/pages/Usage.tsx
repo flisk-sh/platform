@@ -1,0 +1,75 @@
+// What the person used across Flisk in the last 30 days, from the numbers the services keep today (docs/adr/0028).
+import { lazy, Suspense, type ReactNode } from 'react';
+import { Link } from '@astryxdesign/core/Link';
+import { List, ListItem } from '@astryxdesign/core/List';
+import { VStack } from '@astryxdesign/core/Stack';
+import { Heading, Text } from '@astryxdesign/core/Text';
+import { LoadingRows } from '../../kit/states.tsx';
+import type { UsageAnswer } from '../api.ts';
+import { shortDay } from '../days.ts';
+import { LANG } from '../language.ts';
+import { useProjects } from '../projects.tsx';
+import { ServiceScreen, useAsked } from '../ServiceScreen.tsx';
+
+const Chart = lazy(() => import('../../kit/Chart.tsx'));
+
+const NO_ANSWER = 'No answer right now';
+export const numberOf = (n: number, digits = 0) => n.toLocaleString(LANG === 'uk' ? 'uk' : 'en-GB', { maximumFractionDigits: digits });
+/** An estimate, so it says "About". An amount too small to show is not called nothing. */
+export const dollarsOf = (usd: number) => (usd > 0 && usd < 0.01 ? 'Under $0.01' : `About $${usd.toFixed(2)}`);
+
+/** What the estimate leaves out, each as a sentence of its own. */
+export const leftOut = ({ unpriced, unknown, isCut }: NonNullable<UsageAnswer['computers']>) => [
+  unknown && `Not in it, because Fleet did not see them stop: ${unknown}`,
+  unpriced && `Not in it, because their price is not known: ${unpriced}`,
+  isCut && 'Only your last 100 computers are counted',
+].filter((t) => typeof t === 'string');
+
+function Row({ name, href, amount, children }: { name: string; href: string; amount: string; children?: ReactNode }) {
+  return (
+    <ListItem label={<Link href={href} isExternalLink>{name}</Link>} description={children ? <VStack gap={0.5}>{children}</VStack> : undefined}
+      endContent={<Text weight="semibold" hasTabularNumbers>{amount}</Text>} />
+  );
+}
+const Note = ({ children }: { children: string }) => <Text type="supporting" color="secondary" hasTabularNumbers>{children}</Text>;
+const Head = ({ title, about }: { title: string; about: string }) => <VStack gap={0.5}><Heading level={2}>{title}</Heading><Text color="secondary">{about}</Text></VStack>;
+
+function Numbers({ ai, search, computers }: UsageAnswer) {
+  return (
+    <>
+      {ai && ai.input + ai.output > 0 && (
+        <VStack gap={3}>
+          <Heading level={2}>AI tokens for each day</Heading>
+          <Suspense fallback={<LoadingRows rows={3} label="Loading" />}>
+            <Chart label="AI tokens for each day" kind="bar" height={220} rows={ai.daily.map((d) => ({ at: shortDay(d.date), tokens: d.input + d.output }))} series={[{ key: 'tokens', label: 'Tokens' }]} />
+          </Suspense>
+        </VStack>
+      )}
+      <List hasDividers edge="flush" header={<Head title="Free from Flisk" about="You pay nothing for these. They have a daily limit" />}>
+        <Row name="Flisk Inference" href="https://inference.flisk.si/" amount={ai ? `Tokens: ${numberOf(ai.input + ai.output)}` : NO_ANSWER}>
+          {ai && <><Note>{`Requests: ${numberOf(ai.requests)}`}</Note><Note>{`Tokens you sent: ${numberOf(ai.input)}`}</Note><Note>{`Tokens in the answers: ${numberOf(ai.output)}`}</Note></>}
+        </Row>
+        <Row name="Flisk Search" href="https://search.flisk.si/console" amount={search ? `Calls: ${numberOf(search.calls)}` : NO_ANSWER} />
+      </List>
+      <List hasDividers edge="flush" header={<Head title="On your own accounts" about="You pay the provider, and Flisk adds no fee" />}>
+        <Row name="Flisk Fleet" href="https://fleet.flisk.si/" amount={computers ? dollarsOf(computers.usd) : NO_ANSWER}>
+          {computers && (
+            <>
+              <Note>{`Computers used: ${numberOf(computers.count)}`}</Note>
+              <Note>{`Hours: ${numberOf(computers.hours, 1)}`}</Note>
+              <Note>From list prices, with the computers that Flisk Ship started. The bill of your provider is the exact one.</Note>
+              {leftOut(computers).map((t) => <Note key={t}>{t}</Note>)}
+            </>
+          )}
+        </Row>
+      </List>
+      <Text color="secondary">Flisk Chat, Flisk Code and Flisk Host are not counted here yet.</Text>
+    </>
+  );
+}
+
+export default function Usage() {
+  const { practice } = useProjects();
+  const asked = useAsked<UsageAnswer>(practice && !practice.active ? '/api/usage' : '');
+  return <ServiceScreen title="Usage" about="What you used across Flisk in the last 30 days" asked={asked}>{(data) => <Numbers {...data} />}</ServiceScreen>;
+}

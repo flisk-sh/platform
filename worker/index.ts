@@ -13,7 +13,7 @@ import { readEdit, readNew } from './project-input.js';
 import { personRoutes } from './person.js';
 import { checkPlace } from './repo-files.js';
 import { ServiceError } from './service-call.js';
-import { agents, computers, keys, search, sites, visitors } from './service-screens.js';
+import { agents, computers, keys, search, sites, usage, visitors } from './service-screens.js';
 import { canCallShip, shipClient } from './ship.js';
 
 export { DailyChecks } from './daily.ts';
@@ -167,10 +167,10 @@ async function ship({ req, env, user, url, now }: ApiCall<Env>, practiceId: stri
   }
 }
 
-// The screens "AI and keys", "Visitors", "Computers", "MCP" and "Search" (docs/adr/0017, 0021 and 0022): each reads its service in the person's name, and changes
+// The screens "AI and keys", "Visitors", "Computers", "MCP", "Search" and "Usage" (docs/adr/0017, 0021, 0022 and 0028): each reads its service in the person's name, and changes
 // something only when they press a button. The service keeps the data; nothing is stored or logged here, above all not a new key.
-const SCREENS = { keys, visitors, computers, agents, search, sites };
-const SCREEN = /^\/api\/(keys|visitors|computers|agents|search|sites)(?:\/([\w.:%~-]{1,300}))?$/;
+const SCREENS = { keys, visitors, computers, agents, search, sites, usage };
+const SCREEN = /^\/api\/(keys|visitors|computers|agents|search|sites|usage)(?:\/([\w.:%~-]{1,300}))?$/;
 async function screen({ req, env, user, url, now }: ApiCall<Env>, name: keyof typeof SCREENS, id: string) {
   const acts = SCREENS[name](env, user, now);
   const act = req.method === 'GET' && !id ? 'read' : req.method === 'POST' && !id ? 'create' : req.method === 'DELETE' && id ? 'remove' : '';

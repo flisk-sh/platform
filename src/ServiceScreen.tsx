@@ -55,9 +55,9 @@ export function Problem({ of }: { of: unknown }) {
   return <Banner status="error" title={wordsOf(of)} endContent={of instanceof CallError && of.needs === 'signin' ? <Button size="sm" label="Sign in" href={signInAgainUrl(who?.login)} /> : undefined} />;
 }
 
-export function ServiceScreen<T>({ p, title, about, service, asked, actions, children }: { /** The chosen app. A screen that is not about one has none. */ p?: Project; title: string; about: string; service: Service; asked: Asked<T>; actions?: ReactNode; children: (data: T) => ReactNode }) {
+export function ServiceScreen<T>({ p, title, about, service, asked, actions, children }: { /** The chosen app. A screen that is not about one has none. */ p?: Project; title: string; about: string; /** The service that does the work. A screen about several has none. */ service?: Service; asked: Asked<T>; actions?: ReactNode; children: (data: T) => ReactNode }) {
   const { practice } = useProjects();
-  const openIt = <Button label={`Open ${service.name}`} href={service.url} target="_blank" rel="noopener" />;
+  const openIt = service && <Button label={`Open ${service.name}`} href={service.url} target="_blank" rel="noopener" />;
   const body = () => {
     if (practice?.active) return <EmptyState title="Not in practice" description="This screen shows your real data, and practice has none." headingLevel={2} />;
     if (asked.data) return children(asked.data);

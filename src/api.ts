@@ -103,6 +103,13 @@ export const removeSearchKey = (id: string) => call<{ removed: true }>(`/api/sea
 export const addSite = (url: string) => call<{ id: string }>('/api/sites', { method: 'POST', body: { url } });
 export const readAgain = (id: string, url: string) => call<{ asked: true }>('/api/sites', { method: 'POST', body: { id, url } });
 
+/** The last 30 days. A part is null when its service did not answer. */
+export interface UsageAnswer {
+  ai: { requests: number; input: number; output: number; daily: { date: string; input: number; output: number }[] } | null;
+  search: { calls: number } | null;
+  computers: { count: number; hours: number; /** At list price. */ usd: number; unpriced: number; /** Fleet did not see these end, so they have no price. */ unknown: number; /** Fleet's list was full. */ isCut: boolean } | null;
+}
+
 interface Top { name: string; visitors: number }
 export interface VisitorsAnswer { domain: string; /** null: this person has not added the website in Analytics. */ stats: { visitors: number; before: number | null; series: { day: string; visitors: number }[]; pages: Top[]; channels: Top[] } | null }
 

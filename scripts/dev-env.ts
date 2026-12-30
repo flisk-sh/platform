@@ -107,7 +107,7 @@ const DAY = 86_400_000;
 const INFERENCE = {
   async fetch(req: Request) {
     const id = new URL(req.url).pathname.split('/')[3];
-    if (req.url.endsWith('/usage')) return Response.json({ totals: { requests: 412, input: 9000, output: 4000 }, daily: Array.from({ length: 30 }, (_, i) => ({ date: ago((29 - i) * DAY).slice(0, 10), requests: i })) });
+    if (req.url.endsWith('/usage')) return Response.json({ totals: { requests: 412, input: 9000, output: 4000 }, daily: Array.from({ length: 30 }, (_, i) => ({ date: ago((29 - i) * DAY).slice(0, 10), requests: i, input: i * 210, output: i * 90 })) });
     if (req.method === 'DELETE') { const at = madeKeys.findIndex((k) => k.id === id); return at < 0 ? Response.json({ error: 'no such key' }, { status: 404 }) : (madeKeys.splice(at, 1), Response.json({ ok: true })); }
     if (req.method !== 'POST') return Response.json(madeKeys);
     if (madeKeys.length >= 10) return Response.json({ error: 'limit of 10 active keys' }, { status: 400 });
@@ -131,6 +131,7 @@ const ANALYTICS = {
 let pods = [
   { id: 'daytona-5f2c9a1e-7b3d-4c11-9d2e-0a6b8c4d2e1f', provider: 'daytona', cpu: 2, ram: 4, pricePerHour: 0.166, started: ago(DAY / 96), status: 'running' },
   { id: 'e2b-i8x2k1m9q4', provider: 'e2b', cpu: 1, ram: 2, pricePerHour: 0.083, started: ago(DAY * 2), status: 'likely-stopped' },
+  { id: 'daytona-0c1d2e3f-ended', provider: 'daytona', cpu: 2, ram: 4, pricePerHour: 0.166, started: ago(DAY * 3), stopped: ago(DAY * 3 - DAY / 4), status: 'stopped' },
 ];
 const FLEET = {
   async fetch(req: Request) {
@@ -138,6 +139,13 @@ const FLEET = {
     if (pathname === '/v1/connections') return Response.json({ connections: { daytona: { hint: '…a1b2', created: ago(DAY) } } });
     if (req.method === 'DELETE') { pods = pods.filter((p) => p.id !== pathname.split('/')[3]); return Response.json({ stopped: true }); }
     return Response.json({ pods });
+  },
+};
+
+const SEARCH = {
+  async fetch(req: Request) {
+    if (new URL(req.url).pathname === '/service/sites') return Response.json({ sites: [], max: 10 });
+    return Response.json({ keys: [], max: 10, today: { calls: 12, limit: 200 }, days: [{ day: ago(DAY).slice(0, 10), keyId: 'k', calls: 31 }, { day: ago(0).slice(0, 10), keyId: 'k', calls: 12 }] });
   },
 };
 
@@ -158,5 +166,5 @@ const CONNECTORS = {
 
 export async function devEnv() {
   const caller = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify']) as CryptoKeyPair;
-  return { ACCOUNTS, PRACTICE, PRACTICE_DESK, SHIP, INFERENCE, ANALYTICS, FLEET, CONNECTORS, CITABLE: live, LINK_PREVIEW: live, README: live, MAIL: live, PINS: live, VERSIONS: live, RANKER: live, FS1_KEY_202612220000: b64u(await crypto.subtle.exportKey('pkcs8', caller.privateKey) as ArrayBuffer) };
+  return { ACCOUNTS, PRACTICE, PRACTICE_DESK, SHIP, INFERENCE, ANALYTICS, FLEET, CONNECTORS, SEARCH, CITABLE: live, LINK_PREVIEW: live, README: live, MAIL: live, PINS: live, VERSIONS: live, RANKER: live, FS1_KEY_202612220000: b64u(await crypto.subtle.exportKey('pkcs8', caller.privateKey) as ArrayBuffer) };
 }
