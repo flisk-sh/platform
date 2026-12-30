@@ -67,13 +67,13 @@ function Numbers({ ai, search, computers, cost, chat }: UsageAnswer) {
       )}
       <List hasDividers edge="flush" header={<Head title="Free from Flisk" about="You pay nothing for these. They have a daily limit" />}>
         <Row name="Flisk Inference" href="https://inference.flisk.si/" amount={ai ? `Tokens: ${numberOf(ai.input + ai.output)}` : NO_ANSWER}>
-          {ai && <><Note>{`Requests: ${numberOf(ai.requests)}`}</Note><Note>{`Tokens you sent: ${numberOf(ai.input)}`}</Note><Note>{`Tokens in the answers: ${numberOf(ai.output)}`}</Note></>}
+          {ai && <><Note>{`Requests: ${numberOf(ai.requests)}`}</Note><Note>{`Input tokens: ${numberOf(ai.input)}`}</Note><Note>{`Output tokens: ${numberOf(ai.output)}`}</Note></>}
           {ai && aboutCost(cost).map((t) => <Note key={t}>{t}</Note>)}
         </Row>
         <Row name="Flisk Chat" href="https://chat.flisk.si/" amount={chat ? `Tokens: ${numberOf(chat.tokens)}` : NO_ANSWER}>
           {chat && aboutChat(chat).map((t) => <Note key={t}>{t}</Note>)}
         </Row>
-        <Row name="Flisk Search" href="https://search.flisk.si/console" amount={search ? `Calls: ${numberOf(search.calls)}` : NO_ANSWER} />
+        <Row name="Flisk Search" href="https://search.flisk.si/console" amount={search ? `Requests: ${numberOf(search.calls)}` : NO_ANSWER} />
       </List>
       <List hasDividers edge="flush" header={<Head title="On your own accounts" about="You pay the provider, and Flisk adds no fee" />}>
         <Row name="Flisk Fleet" href="https://fleet.flisk.si/" amount={computers ? costOf(computers) : NO_ANSWER}>
