@@ -187,8 +187,9 @@ export function computerUse(pods, now) {
   for (const p of pods) {
     if (p.status === 'failed' || p.provider === 'demo') continue;
     const started = Date.parse(p.started);
-    const end = p.status === 'stopped' ? Date.parse(p.stopped) : p.status === 'running' ? now : null;
-    if (end === null) { if (started >= from) sum.unknown += 1; continue; }
+    const end = p.status === 'stopped' ? Date.parse(p.stopped) : p.status === 'running' ? now : NaN;
+    // It may have run through all the 30 days, unless Fleet noticed before them that it was gone.
+    if (Number.isNaN(end)) { if (!(Date.parse(p.gone) < from)) sum.unknown += 1; continue; }
     const hours = (Math.min(end, now) - Math.max(started, from)) / 3_600_000;
     if (!(hours > 0)) continue;
     sum.count += 1;
@@ -209,12 +210,13 @@ export function usage(env, who, now) {
       const asked = await Promise.allSettled([ask(INFERENCE, 'usage_read'), ask(SEARCH, 'key_list'), ask(FLEET, 'pod_list')]);
       const [first] = asked;
       if (first?.status === 'rejected' && asked.every((a) => a.status === 'rejected')) throw first.reason;
-      const [ai, found, fleet] = asked.map((a) => (a.status === 'fulfilled' ? a.value : null));
+      // An answer without its list is no answer: counting it as 0 would say something that nobody knows.
+      const [ai, found, fleet] = asked.map((a, i) => (a.status === 'fulfilled' && Array.isArray(a.value?.[['daily', 'days', 'pods'][i] ?? '']) ? a.value : null));
       return {
         ai: ai && { requests: total(ai.daily, 'requests'), input: total(ai.daily, 'input'), output: total(ai.daily, 'output'), daily: ai.daily.map(({ date, input = 0, output = 0 }) => ({ date, input, output })) },
-        search: found && { calls: total(found.days ?? [], 'calls') },
+        search: found && { calls: total(found.days, 'calls') },
         // Fleet's list ends at 100 computers, so an older one can be missing.
-        computers: fleet && { ...computerUse(fleet.pods ?? [], now), isCut: (fleet.pods ?? []).length >= 100 },
+        computers: fleet && { ...computerUse(fleet.pods, now), isCut: fleet.pods.length >= 100 },
       };
     },
   };

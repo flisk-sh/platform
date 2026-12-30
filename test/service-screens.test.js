@@ -3,7 +3,7 @@ import { decodeJwt } from 'jose';
 import { compare } from '../src/pages/Visitors.tsx';
 import { nextName } from '../src/pages/Keys.tsx';
 import { countsOf } from '../src/pages/Search.tsx';
-import { dollarsOf, leftOut } from '../src/pages/Usage.tsx';
+import { costOf, dollarsOf, leftOut } from '../src/pages/Usage.tsx';
 import { handle } from '../worker/index.ts';
 import { callersWithKeys, verifyServiceJwt } from '../worker/service-jwt.js';
 import { sessionCookie } from './session.js';
@@ -236,10 +236,11 @@ describe('Usage', () => {
       pod({ status: 'stopped', started: iso(NOW - 40 * DAY), stopped: iso(NOW - 35 * DAY) }),
       pod({ status: 'stopped', pricePerHour: null, stopped: iso(NOW - 4 * HOUR) }),
       pod({ status: 'likely-stopped' }), pod({ status: 'gone', gone: iso(NOW - HOUR) }), pod({ status: 'likely-stopped', started: iso(NOW - 31 * DAY) }),
+      pod({ status: 'stopped', stopped: null }), pod({ status: 'gone', started: iso(NOW - 41 * DAY), gone: iso(NOW - 40 * DAY) }),
       pod({ status: 'failed', id: null }), pod({ status: 'stopped', provider: 'demo', stopped: iso(NOW) }),
     ];
     const { computers } = (await read({ FLEET: fake({ 'GET /v1/pods': { pods } }) })).body;
-    expect(computers).toMatchObject({ count: 3, unpriced: 1, unknown: 2 });
+    expect(computers).toMatchObject({ count: 3, unpriced: 1, unknown: 4 });
     expect(computers.hours).toBeCloseTo(2.5);
     expect(computers.usd).toBeCloseTo(0.15);
     expect((await read({ FLEET: fake({ 'GET /v1/pods': { pods: Array(100).fill(pod({ status: 'failed' })) } }) })).body.computers.isCut).toBe(true);
@@ -248,6 +249,9 @@ describe('Usage', () => {
     const down = fake({ });
     const some = await read({ INFERENCE: down });
     expect([some.status, some.body.ai, some.body.search]).toEqual([200, null, { calls: 7 }]);
+    // A page in place of JSON, or an answer without its list.
+    const odd = await read({ INFERENCE: fake({ 'GET /api/usage': () => new Response('<html>') }), SEARCH: fake({ 'GET /service/keys': { keys: [] } }) });
+    expect([odd.status, odd.body.ai, odd.body.search, odd.body.computers.count]).toEqual([200, null, null, 1]);
     const none = await read({ INFERENCE: undefined, SEARCH: undefined, FLEET: undefined });
     expect([none.status, typeof none.body.error]).toEqual([503, 'string']);
     expect((await call('POST', '/api/usage', makeEnv(services()), { body: {} })).status).toBe(405);
@@ -255,6 +259,7 @@ describe('Usage', () => {
   });
   test('the estimate says that it is one, and what it leaves out', () => {
     expect([dollarsOf(0), dollarsOf(0.004), dollarsOf(1.236)]).toEqual(['About $0.00', 'Under $0.01', 'About $1.24']);
+    expect([costOf({ usd: 0, unpriced: 0, unknown: 1 }), costOf({ usd: 0, unpriced: 2, unknown: 0 }), costOf({ usd: 0, unpriced: 0, unknown: 0 }), costOf({ usd: 1, unpriced: 1, unknown: 1 })]).toEqual(['Cost not known', 'Cost not known', 'About $0.00', 'About $1.00']);
     expect(leftOut({ unpriced: 0, unknown: 2, isCut: true })).toEqual(['Not in it, because Fleet did not see them stop: 2', 'Only your last 100 computers are counted']);
   });
 });

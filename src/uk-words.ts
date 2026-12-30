@@ -1109,6 +1109,7 @@ export const words: Record<string, string> = {
   'Tokens in the answers: {}': 'Токенів у відповідях: {0}',
   'Calls: {}': 'Викликів: {0}',
   'About ${}': 'Приблизно ${0}',
+  'Cost not known': 'Вартість невідома',
   'Under $0.01': 'Менше ніж $0.01',
   'Computers used: {}': 'Використано комп’ютерів: {0}',
   'Hours: {}': 'Годин: {0}',

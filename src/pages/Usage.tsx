@@ -18,6 +18,9 @@ export const numberOf = (n: number, digits = 0) => n.toLocaleString(LANG === 'uk
 /** An estimate, so it says "About". An amount too small to show is not called nothing. */
 export const dollarsOf = (usd: number) => (usd > 0 && usd < 0.01 ? 'Under $0.01' : `About $${usd.toFixed(2)}`);
 
+/** Nothing with a price, and something without one: "$0.00" would be wrong. */
+export const costOf = ({ usd, unpriced, unknown }: NonNullable<UsageAnswer['computers']>) => (!usd && unpriced + unknown > 0 ? 'Cost not known' : dollarsOf(usd));
+
 /** What the estimate leaves out, each as a sentence of its own. */
 export const leftOut = ({ unpriced, unknown, isCut }: NonNullable<UsageAnswer['computers']>) => [
   unknown && `Not in it, because Fleet did not see them stop: ${unknown}`,
@@ -52,7 +55,7 @@ function Numbers({ ai, search, computers }: UsageAnswer) {
         <Row name="Flisk Search" href="https://search.flisk.si/console" amount={search ? `Calls: ${numberOf(search.calls)}` : NO_ANSWER} />
       </List>
       <List hasDividers edge="flush" header={<Head title="On your own accounts" about="You pay the provider, and Flisk adds no fee" />}>
-        <Row name="Flisk Fleet" href="https://fleet.flisk.si/" amount={computers ? dollarsOf(computers.usd) : NO_ANSWER}>
+        <Row name="Flisk Fleet" href="https://fleet.flisk.si/" amount={computers ? costOf(computers) : NO_ANSWER}>
           {computers && (
             <>
               <Note>{`Computers used: ${numberOf(computers.count)}`}</Note>
