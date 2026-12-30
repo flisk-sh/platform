@@ -117,6 +117,11 @@ service = "flisk-connectors"
 binding = "SEARCH"
 service = "flisk-search"
 
+# The screen "Usage" (docs/adr/0030): what a person's AI tokens cost.
+[[services]]
+binding = "USAGE"
+service = "flisk-usage"
+
 [[ratelimits]]
 name = "CHECK_LIMIT"
 namespace_id = "7401"

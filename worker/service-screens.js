@@ -30,6 +30,8 @@ const SEARCH = {
     site_list: ['GET', '/service/sites'], site_add: ['POST', '/service/sites'], page_list: ['GET', '/service/sites/{id}/pages'], page_read_again: ['POST', '/service/sites/{id}/pages'],
   },
 };
+// What the tokens cost, which only Flisk Usage knows (docs/adr/0030).
+const USAGE = { ...words('USAGE', 'Flisk Usage'), origin: 'https://usage.flisk.si', routes: { usage_read: ['GET', '/service/usage'] } };
 const notFound = () => new ServiceError(404, 'Not found.');
 
 const keyName = (body) => {
@@ -225,6 +227,21 @@ export function computerUse(pods, now) {
   return sum;
 }
 
+/** The first whole day that Inference reported to Flisk Usage. */
+export const COUNTED_FROM = '2026-12-31';
+
+/** What the AI of Inference cost Flisk at list price, and how much of it ran on the person's own keys, from the rows of Flisk Usage. */
+export function aiCost(days, now) {
+  const rows = days.filter((d) => d.app === 'inference');
+  const flisk = rows.filter((d) => d.pays === 'flisk');
+  return {
+    usd: total(flisk, 'usd'), isPart: flisk.some((d) => typeof d.usd !== 'number'), isNone: !flisk.length,
+    ownTokens: total(rows.filter((d) => d.pays === 'own_account' && d.meter.startsWith('tokens_')), 'amount'),
+    // Named only while the count is younger than the 30 days of the screen.
+    since: Date.parse(COUNTED_FROM) > now - USAGE_DAYS * DAY ? COUNTED_FROM : null,
+  };
+}
+
 const total = (rows, of) => rows.reduce((n, r) => n + (r[of] ?? 0), 0);
 
 /** What the person used in the last 30 days, from each service that counts it. One that does not answer is null, and the others still show. @returns {Acts} */
@@ -232,16 +249,17 @@ export function usage(env, who, now) {
   const ask = (service, action) => serviceCaller(service, env, who, now)(action);
   return {
     async read() {
-      const asked = await Promise.allSettled([ask(INFERENCE, 'usage_read'), ask(SEARCH, 'key_list'), ask(FLEET, 'pod_list')]);
+      const asked = await Promise.allSettled([ask(INFERENCE, 'usage_read'), ask(SEARCH, 'key_list'), ask(FLEET, 'pod_list'), ask(USAGE, 'usage_read')]);
       const [first] = asked;
       if (first?.status === 'rejected' && asked.every((a) => a.status === 'rejected')) throw first.reason;
       // An answer without its list is no answer: counting it as 0 would say something that nobody knows.
-      const [ai, found, fleet] = asked.map((a, i) => (a.status === 'fulfilled' && Array.isArray(a.value?.[['daily', 'days', 'pods'][i] ?? '']) ? a.value : null));
+      const [ai, found, fleet, counted] = asked.map((a, i) => (a.status === 'fulfilled' && Array.isArray(a.value?.[['daily', 'days', 'pods', 'days'][i] ?? '']) ? a.value : null));
       return {
         ai: ai && { requests: total(ai.daily, 'requests'), input: total(ai.daily, 'input'), output: total(ai.daily, 'output'), daily: ai.daily.map(({ date, input = 0, output = 0 }) => ({ date, input, output })) },
         search: found && { calls: total(found.days, 'calls') },
         // Fleet's list ends at 100 computers, so an older one can be missing.
         computers: fleet && { ...computerUse(fleet.pods, now), isCut: fleet.pods.length >= 100 },
+        cost: counted && aiCost(counted.days, now),
       };
     },
   };

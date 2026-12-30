@@ -24,7 +24,7 @@ The same screen reads the list of MCP servers from mcps.flisk.si straight from y
 
 The Search screen asks Flisk Search, in your name and only when you open it, for the names of your keys, your calls of today, and your sites with their pages. When you press a button there, Search makes or revokes a key, adds a site, or reads a page again. A new key passes through our server once, to your browser. We keep and log none of it.
 
-The Usage screen asks three of these services in your name, and only when you open it, for the last 30 days: Flisk Inference for your requests and tokens of each day, Flisk Search for your calls of each day, and Fleet for the computers it started for you, with their times and prices. It adds them up on our server and sends the sums to your browser. We keep and log none of it.
+The Usage screen asks four of our services in your name, and only when you open it, for the last 30 days: Flisk Inference for your requests and tokens of each day, Flisk Search for your calls of each day, Fleet for the computers it started for you, with their times and prices, and Flisk Usage for what your tokens cost on each day. It adds them up on our server and sends the sums to your browser. We keep and log none of it.
 
 **Delete my data** in the account menu removes all of it at once. It does not delete apps on Ship, keys, sites in Search, visitor numbers, computers or connected agents: those are kept by their own services.
 

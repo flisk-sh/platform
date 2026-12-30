@@ -103,11 +103,14 @@ export const removeSearchKey = (id: string) => call<{ removed: true }>(`/api/sea
 export const addSite = (url: string) => call<{ id: string }>('/api/sites', { method: 'POST', body: { url } });
 export const readAgain = (id: string, url: string) => call<{ asked: true }>('/api/sites', { method: 'POST', body: { id, url } });
 
+/** What the AI cost Flisk at list price. `isPart`: some of it has no known price. `since`: the count began on this day, inside the 30 days. */
+export interface AiCost { usd: number; isPart: boolean; /** Nothing was counted. */ isNone: boolean; /** Tokens on the person's own keys, which Flisk does not pay. */ ownTokens: number; since: string | null }
 /** The last 30 days. A part is null when its service did not answer. */
 export interface UsageAnswer {
   ai: { requests: number; input: number; output: number; daily: { date: string; input: number; output: number }[] } | null;
   search: { calls: number } | null;
   computers: { count: number; hours: number; /** At list price. */ usd: number; unpriced: number; /** Fleet did not see these end, so they have no price. */ unknown: number; /** Fleet's list was full. */ isCut: boolean } | null;
+  cost: AiCost | null;
 }
 
 interface Top { name: string; visitors: number }

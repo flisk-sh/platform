@@ -3,8 +3,9 @@ import { decodeJwt } from 'jose';
 import { compare } from '../src/pages/Visitors.tsx';
 import { nextName } from '../src/pages/Keys.tsx';
 import { countsOf } from '../src/pages/Search.tsx';
-import { costOf, dollarsOf, leftOut } from '../src/pages/Usage.tsx';
+import { aboutCost, costOf, dollarsOf, leftOut } from '../src/pages/Usage.tsx';
 import { handle } from '../worker/index.ts';
+import { aiCost, COUNTED_FROM } from '../worker/service-screens.js';
 import { callersWithKeys, verifyServiceJwt } from '../worker/service-jwt.js';
 import { sessionCookie } from './session.js';
 
@@ -210,10 +211,12 @@ describe('Usage', () => {
   const HOUR = 3600_000;
   const iso = (ms) => new Date(ms).toISOString();
   const pod = (over) => ({ id: 'x', provider: 'e2b', cpu: 1, ram: 2, pricePerHour: 0.1, started: iso(NOW - 5 * HOUR), stopped: null, gone: null, ...over });
+  const row = (over) => ({ day: '2027-01-14', app: 'inference', meter: 'tokens_in', pays: 'flisk', amount: 1, ...over });
   const services = (over = {}) => ({
     INFERENCE: fake({ 'GET /api/usage': { ...usage, daily: [{ date: '2027-01-13', requests: 2, input: 10, output: 5 }, { date: '2027-01-14', requests: 5, input: 1, output: 1 }] } }),
     SEARCH: fake({ 'GET /service/keys': { keys: [{ id: 'k', name: 'never shown' }], days: [{ day: '2027-01-13', keyId: 'k', calls: 3 }, { day: '2027-01-14', keyId: 'k', calls: 4 }] } }),
     FLEET: fake({ 'GET /v1/pods': { pods: [pod({ status: 'stopped', stopped: iso(NOW - 3 * HOUR) })] } }),
+    USAGE: fake({ 'GET /service/usage': { days: [row({ day: '2027-01-14', usd: 0.02 }), row({ day: '2027-01-13', usd: 0.01 }), row({ pays: 'own_account', usd: null, amount: 40 }), row({ pays: 'own_account', meter: 'calls', usd: null, amount: 3 }), row({ pays: 'plan', usd: 9 }), row({ app: 'chat', usd: 9 })] } }),
     ...over,
   });
   const read = async (over) => call('GET', '/api/usage', makeEnv(services(over)));
@@ -227,7 +230,19 @@ describe('Usage', () => {
     expect(body.computers.hours).toBeCloseTo(2);
     expect(body.computers.usd).toBeCloseTo(0.2);
     expect(JSON.stringify(body)).not.toContain('never shown');
-    expect(Object.values(all).flatMap((s) => s.calls.map((c) => c.action)).sort()).toEqual(['key_list', 'pod_list', 'usage_read']);
+    expect(Object.values(all).flatMap((s) => s.calls.map((c) => c.action)).sort()).toEqual(['key_list', 'pod_list', 'usage_read', 'usage_read']);
+  });
+  test('what Flisk paid, what ran on own keys and other products are never added together', async () => {
+    const { cost } = (await read()).body;
+    expect(cost).toMatchObject({ isPart: false, isNone: false, ownTokens: 40 });
+    expect(cost.usd).toBeCloseTo(0.03);
+    const costs = async (USAGE) => (await read({ USAGE })).body.cost;
+    expect(await costs(fake({ 'GET /service/usage': { days: [row({ usd: null })] } }))).toMatchObject({ usd: 0, isPart: true, isNone: false, ownTokens: 0 });
+    expect(await costs(fake({ 'GET /service/usage': { days: [] } }))).toMatchObject({ usd: 0, isNone: true, ownTokens: 0 });
+    expect([await costs(undefined), await costs(fake({}))]).toEqual([null, null]);
+    // The first day of the count is only named while it is inside the 30 days.
+    const start = Date.parse(COUNTED_FROM);
+    expect([aiCost([], start + 5 * DAY).since, aiCost([], start + 31 * DAY).since]).toEqual([COUNTED_FROM, null]);
   });
   test('only the hours inside the 30 days have a price, and an end that nobody saw has none', async () => {
     const pods = [
@@ -252,7 +267,7 @@ describe('Usage', () => {
     // A page in place of JSON, or an answer without its list.
     const odd = await read({ INFERENCE: fake({ 'GET /api/usage': () => new Response('<html>') }), SEARCH: fake({ 'GET /service/keys': { keys: [] } }) });
     expect([odd.status, odd.body.ai, odd.body.search, odd.body.computers.count]).toEqual([200, null, null, 1]);
-    const none = await read({ INFERENCE: undefined, SEARCH: undefined, FLEET: undefined });
+    const none = await read({ INFERENCE: undefined, SEARCH: undefined, FLEET: undefined, USAGE: undefined });
     expect([none.status, typeof none.body.error]).toEqual([503, 'string']);
     expect((await call('POST', '/api/usage', makeEnv(services()), { body: {} })).status).toBe(405);
     expect((await call('GET', '/api/usage', makeEnv(services()), { anonymous: true })).status).toBe(401);
@@ -260,6 +275,12 @@ describe('Usage', () => {
   test('the estimate says that it is one, and what it leaves out', () => {
     expect([dollarsOf(0), dollarsOf(0.004), dollarsOf(1.236)]).toEqual(['About $0.00', 'Under $0.01', 'About $1.24']);
     expect([costOf({ usd: 0, unpriced: 0, unknown: 1 }), costOf({ usd: 0, unpriced: 2, unknown: 0 }), costOf({ usd: 0, unpriced: 0, unknown: 0 }), costOf({ usd: 1, unpriced: 1, unknown: 1 })]).toEqual(['Cost not known', 'Cost not known', 'About $0.00', 'About $1.00']);
+    const cost = { usd: 0.5, isPart: false, isNone: false, ownTokens: 0, since: null };
+    expect(aboutCost(cost)).toEqual(['What it cost Flisk at list prices: About $0.50']);
+    expect(aboutCost({ ...cost, isPart: true, ownTokens: 1000, since: '2026-12-31' })).toHaveLength(4);
+    expect(aboutCost({ ...cost, usd: 0, isPart: true })).toEqual(['What it cost Flisk at list prices: Cost not known']);
+    expect(aboutCost({ ...cost, usd: 0, isNone: true, since: '2026-12-31' })).toEqual([]);
+    expect(aboutCost(null)).toEqual(['What it cost Flisk: no answer right now']);
     expect(leftOut({ unpriced: 0, unknown: 2, isCut: true })).toEqual(['Not in it, because Fleet did not see them stop: 2', 'Only your last 100 computers are counted']);
   });
 });

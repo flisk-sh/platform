@@ -142,6 +142,12 @@ const FLEET = {
   },
 };
 
+const USAGE = {
+  fetch: async () => {
+    const row = { app: 'inference', meter: 'tokens_in', model: 'invented', amount: 9000 };
+    return Response.json({ days: [{ ...row, day: ago(3 * DAY).slice(0, 10), pays: 'flisk', usd: 0.034 }, { ...row, day: ago(DAY).slice(0, 10), pays: 'flisk', usd: null }, { ...row, day: ago(DAY).slice(0, 10), pays: 'own_account', usd: null }] });
+  },
+};
 const SEARCH = {
   async fetch(req: Request) {
     if (new URL(req.url).pathname === '/service/sites') return Response.json({ sites: [], max: 10 });
@@ -166,5 +172,5 @@ const CONNECTORS = {
 
 export async function devEnv() {
   const caller = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify']) as CryptoKeyPair;
-  return { ACCOUNTS, PRACTICE, PRACTICE_DESK, SHIP, INFERENCE, ANALYTICS, FLEET, CONNECTORS, SEARCH, CITABLE: live, LINK_PREVIEW: live, README: live, MAIL: live, PINS: live, VERSIONS: live, RANKER: live, FS1_KEY_202612220000: b64u(await crypto.subtle.exportKey('pkcs8', caller.privateKey) as ArrayBuffer) };
+  return { ACCOUNTS, PRACTICE, PRACTICE_DESK, SHIP, INFERENCE, ANALYTICS, FLEET, CONNECTORS, SEARCH, USAGE, CITABLE: live, LINK_PREVIEW: live, README: live, MAIL: live, PINS: live, VERSIONS: live, RANKER: live, FS1_KEY_202612220000: b64u(await crypto.subtle.exportKey('pkcs8', caller.privateKey) as ArrayBuffer) };
 }

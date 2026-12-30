@@ -1,11 +1,11 @@
-// What the person used across Flisk in the last 30 days, from the numbers the services keep today (docs/adr/0028).
+// What the person used across Flisk in the last 30 days, from the numbers the services keep today (docs/adr/0028 and 0030).
 import { lazy, Suspense, type ReactNode } from 'react';
 import { Link } from '@astryxdesign/core/Link';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { LoadingRows } from '../../kit/states.tsx';
-import type { UsageAnswer } from '../api.ts';
+import type { AiCost, UsageAnswer } from '../api.ts';
 import { shortDay } from '../days.ts';
 import { LANG } from '../language.ts';
 import { useProjects } from '../projects.tsx';
@@ -20,6 +20,16 @@ export const dollarsOf = (usd: number) => (usd > 0 && usd < 0.01 ? 'Under $0.01'
 
 /** Nothing with a price, and something without one: "$0.00" would be wrong. */
 export const costOf = ({ usd, unpriced, unknown }: NonNullable<UsageAnswer['computers']>) => (!usd && unpriced + unknown > 0 ? 'Cost not known' : dollarsOf(usd));
+
+/** A cost that nobody could price is not "$0.00". */
+export const aiCostOf = ({ usd, isPart }: Pick<AiCost, 'usd' | 'isPart'>) => (!usd && isPart ? 'Cost not known' : dollarsOf(usd));
+/** The lines about the cost, under the tokens. */
+export const aboutCost = (cost: AiCost | null) => (cost ? [
+  !cost.isNone && `What it cost Flisk at list prices: ${aiCostOf(cost)}`,
+  cost.usd > 0 && cost.isPart && 'Some of it has no known price and is not in the sum',
+  cost.ownTokens > 0 && `Not free, because they ran on your own keys: ${numberOf(cost.ownTokens)}`,
+  cost.since && !(cost.isNone && !cost.ownTokens) && `Costs are counted from ${shortDay(cost.since)}`,
+] : ['What it cost Flisk: no answer right now']).filter((t) => typeof t === 'string');
 
 /** What the estimate leaves out, each as a sentence of its own. */
 export const leftOut = ({ unpriced, unknown, isCut }: NonNullable<UsageAnswer['computers']>) => [
@@ -37,7 +47,7 @@ function Row({ name, href, amount, children }: { name: string; href: string; amo
 const Note = ({ children }: { children: string }) => <Text type="supporting" color="secondary" hasTabularNumbers>{children}</Text>;
 const Head = ({ title, about }: { title: string; about: string }) => <VStack gap={0.5}><Heading level={2}>{title}</Heading><Text color="secondary">{about}</Text></VStack>;
 
-function Numbers({ ai, search, computers }: UsageAnswer) {
+function Numbers({ ai, search, computers, cost }: UsageAnswer) {
   return (
     <>
       {ai && ai.input + ai.output > 0 && (
@@ -51,6 +61,7 @@ function Numbers({ ai, search, computers }: UsageAnswer) {
       <List hasDividers edge="flush" header={<Head title="Free from Flisk" about="You pay nothing for these. They have a daily limit" />}>
         <Row name="Flisk Inference" href="https://inference.flisk.si/" amount={ai ? `Tokens: ${numberOf(ai.input + ai.output)}` : NO_ANSWER}>
           {ai && <><Note>{`Requests: ${numberOf(ai.requests)}`}</Note><Note>{`Tokens you sent: ${numberOf(ai.input)}`}</Note><Note>{`Tokens in the answers: ${numberOf(ai.output)}`}</Note></>}
+          {ai && aboutCost(cost).map((t) => <Note key={t}>{t}</Note>)}
         </Row>
         <Row name="Flisk Search" href="https://search.flisk.si/console" amount={search ? `Calls: ${numberOf(search.calls)}` : NO_ANSWER} />
       </List>

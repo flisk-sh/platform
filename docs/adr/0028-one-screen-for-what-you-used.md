@@ -6,7 +6,7 @@ Status: Accepted (2026-12-30, by Kate). The first step of [flisk-sh/connectors A
 
 - A new screen, **Usage**: AI tokens, Search calls and computers of the last 30 days.
 - It asks Inference, Search and Fleet for numbers that they already keep, with calls that they already allow. Nothing new is stored, and no other service changes.
-- When Flisk Usage is live, the screen reads that instead.
+- When Flisk Usage is live, the screen reads that too ([0030](0030-what-your-tokens-cost.md)).
 
 ## Decision
 
