@@ -36,7 +36,7 @@ export function findTracker(html) {
   return null;
 }
 const ENTITY = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", '#x27': "'" };
-export const findTitle = (html) => (/<title[^>]{0,200}>([^<]{1,300})/i.exec(html)?.[1] ?? '')
+export const findTitle = (html) => (/<title(?:\s[^<>]*)?>([^<]{1,300})/i.exec(html)?.[1] ?? '')
   .replace(/&(amp|lt|gt|quot|#39|#x27);/g, (_, e) => ENTITY[e]).replace(/\s+/g, ' ').trim().slice(0, 140);
 
 /** Is the site up, how fast, where is it hosted, and is the analytics tag in the page. */

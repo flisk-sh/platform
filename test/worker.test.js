@@ -78,6 +78,9 @@ describe('reading a page', () => {
   });
   test('title and host', () => {
     expect(findTitle('<title>\n A &amp; B </title>')).toBe('A & B');
+    expect(findTitle('<titlebar>Nav</titlebar><title>Real title</title>')).toBe('Real title');
+    expect(findTitle('<title>Real title</title>')).toBe('Real title');
+    expect(findTitle(`<title data-x="${'x'.repeat(250)}">Hi</title>`)).toBe('Hi');
     expect(hostedOn(new Headers({ server: 'cloudflare', 'x-vercel-id': '1' }))).toBe('Vercel');
     expect(hostedOn(new Headers())).toBeNull();
   });
