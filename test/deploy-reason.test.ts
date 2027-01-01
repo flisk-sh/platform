@@ -6,6 +6,7 @@ import { words } from '../src/uk-words.ts';
 
 const uk = translator(words);
 test.each([
+  ['start failed: TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string. Received undefined','missing environment variable'],
   ["clone failed: fatal: could not read Username for 'https://github.com'", 'from GitHub'],
   ['nothing to run: ship starts a repo with a package.json start script, or builds one with a build script and an index.html, and this repo has neither', 'nothing to start'],
   ['the API in api has no package.json with a start script: Ship runs JavaScript and TypeScript APIs only, for now', 'has no start script'],
