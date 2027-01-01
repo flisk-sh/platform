@@ -418,6 +418,7 @@ export const words: Record<string, string> = {
   'A package in the app is written only as an ES module, and the app loads it with require(). Load it with import, or use an older version of the package.': 'Один із пакетів написано лише як ES-модуль, а застосунок завантажує його через require(). Завантаж його через import або використай старішу версію пакета.',
   'The build did not have permission to write or run a file. Check file permissions and avoid writing outside the project folder.': 'Збірці забракло прав на запис або запуск файлу. Перевір права доступу й не пиши за межами теки проєкту.',
   'A package needs a newer Node version than the build environment uses.': 'Пакет потребує новішої версії Node, ніж та, що використовується під час збірки.',
+  'The build could not reach the network. This is usually temporary. Try deploying again.': 'Збірка не змогла підключитися до мережі. Зазвичай це тимчасово. Спробуй розгорнути ще раз.',
   'npm could not reach the package registry. Try deploying again in a few minutes.': 'npm не зміг звернутися до реєстру пакетів. Спробуй повторити деплой за кілька хвилин.',
   'The build needed more memory than the computer has.': 'Збірці забракло пам’яті комп’ютера.',
   'The build did not find a file or a package. Check that it is in the repository or in package.json, and that the capital letters in its name match.': 'Збірка не знайшла файл або пакет. Перевір, чи він є в репозиторії або в package.json і чи збігаються великі літери в назві.',
