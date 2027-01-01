@@ -419,6 +419,7 @@ export const words: Record<string, string> = {
   'The build did not have permission to write or run a file. Check file permissions and avoid writing outside the project folder.': 'Збірці забракло прав на запис або запуск файлу. Перевір права доступу й не пиши за межами теки проєкту.',
   'A package needs a newer Node version than the build environment uses.': 'Пакет потребує новішої версії Node, ніж та, що використовується під час збірки.',
   'npm could not reach the package registry. Try deploying again in a few minutes.': 'npm не зміг звернутися до реєстру пакетів. Спробуй повторити деплой за кілька хвилин.',
+  'The build reads a file that is not in the repository. Check that the file name and its capital letters match, and that the file is committed.': 'Збірка читає файл, якого немає в репозиторії. Перевір, чи збігається регістр літер у назві файлу і чи файл закомічено.',
   'The build needed more memory than the computer has.': 'Збірці забракло пам’яті комп’ютера.',
   'The build did not find a file or a package. Check that it is in the repository or in package.json, and that the capital letters in its name match.': 'Збірка не знайшла файл або пакет. Перевір, чи він є в репозиторії або в package.json і чи збігаються великі літери в назві.',
   'The build uses a program that is not installed. Add it to package.json, commit and deploy again.': 'Збірка використовує програму, якої не встановлено. Додай її в package.json, зроби коміт і запусти деплой ще раз.',

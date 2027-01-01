@@ -24,6 +24,10 @@ test.each([
   // npm only warns about the engine and goes on: the failure is the later line.
   ['build failed: npm warn EBADENGINE Unsupported engine\nvite v7 building\nsh: 1: tsc: not found', 'not installed'],
   ['build failed: sh: 1: vite: not found', 'not installed'],
+  ["build failed: Error: ENOENT: no such file or directory, open 'src/data/products.json'", 'reads a file that is not in the repository'],
+  ["build failed: Error: ENOENT: no such file or directory, open 'src\\data\\products.json'", 'reads a file that is not in the repository'],
+  ['build failed: Error: spawn vite ENOENT', 'ended with an error'],
+  ["build failed: Error: ENOENT: no such file or directory, scandir 'src/data'", 'ended with an error'],
   ["build failed: Error: Cannot find module './App.jsx'", 'did not find a file'],
   ['build failed: FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory', 'more memory'],
   ['build failed: exit 1', 'ended with an error'],
