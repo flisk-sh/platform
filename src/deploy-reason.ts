@@ -12,6 +12,7 @@ const WHY: [RegExp, string][] = [
   [/^build failed: [\s\S]*\bERR_PNPM_OUTDATED_LOCKFILE\b/, 'pnpm-lock.yaml does not match package.json. Run pnpm install, commit both files and deploy again.'],
   [/^build failed: [\s\S]*\bnpm (?:error|ERR!) code EINTEGRITY\b/, 'A downloaded package did not match its checksum in the lockfile. Run npm install on your computer, commit the updated lockfile and deploy again.'],
   [/^build failed: [\s\S]*\bnpm (?:error|ERR!) code ERESOLVE\b/, 'Two packages need different versions of the same package. Run npm install on your computer, fix the versions it names, commit both files and deploy again.'],
+  [/^build failed: [\s\S]*\bEMFILE\b/, 'The build opened more files at once than the computer allows. Deploy again. If it happens again, the build needs fewer files, for example fewer packages.'],
   [/^build failed: [\s\S]*\b(?:EACCES|permission denied)\b/i, 'The build did not have permission to write or run a file. Check file permissions and avoid writing outside the project folder.'],
   [/^build failed: [\s\S]*\bnpm (?:error|ERR!) (?:code EBADENGINE|engine Unsupported engine)\b/, 'A package needs a newer Node version than the build environment uses.'],
   [/^build failed: [\s\S]*\b(?:ENOTFOUND|EAI_AGAIN|ECONNREFUSED)\b[\s\S]*(?:registry|npmjs)/i, 'npm could not reach the package registry. Try deploying again in a few minutes.'],
