@@ -103,6 +103,15 @@ export function createFlisk({ fetch: fetchFn = (url, init) => globalThis.fetch(u
             draw: ({ signal, ...body }) => inference('/images/generate', body, signal),
             /** Every model and what it can do. No key. */
             catalog: (options) => read('https://inference.flisk.si/v1/catalog', options),
+            /** AI providers a person uses with their own account, through our address. Needs inferenceKey. */
+            accounts: {
+                /** The providers, and which are connected. */
+                list: (options) => inference('/ai-accounts', undefined, options?.signal),
+                /** The models of one provider, on the person's account. */
+                models: async (provider, { signal } = {}) => call(`https://inference.flisk.si/providers/${id(provider)}/v1/models`, { key: keys.inferenceKey, keyName: 'inferenceKey', signal }),
+                /** A chat on the person's account: the provider's own answer. */
+                chat: async (provider, { signal, ...body }) => call(`https://inference.flisk.si/providers/${id(provider)}/v1/chat/completions`, { method: 'POST', key: keys.inferenceKey, keyName: 'inferenceKey', body, signal }),
+            },
         },
         /** Linux machines for agents, from fleet.flisk.si. Needs fleetKey. A pod can cost money at your provider: stop it when done. */
         pods: {
@@ -202,6 +211,11 @@ export function createFlisk({ fetch: fetchFn = (url, init) => globalThis.fetch(u
             lines: (options) => read('https://ranker.flisk.si/api/v1/trends/products', options),
             /** Products that have a website and no repository. */
             websites: (options) => read('https://ranker.flisk.si/api/v1/seed', options),
+            /** Up to three alternatives of one product. `p` is its owner/name in lower case, with - between. */
+            alternatives: (p, options) => read('https://ranker.flisk.si/api/rivals', { ...options, p }),
+            trendingGames: (options) => read('https://ranker.flisk.si/api/v1/games', options),
+            trendingVideos: (options) => read('https://ranker.flisk.si/api/v1/videos', options),
+            trendingWebsites: (options) => read('https://ranker.flisk.si/api/v1/websites', options),
         },
         /** A repository drawn as a city of its dependencies, from gardener.flisk.si. No key. */
         drawings: {

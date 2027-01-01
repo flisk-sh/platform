@@ -14,6 +14,8 @@ export interface components {
             verified: boolean;
             /** @enum {string} */
             period: "daily" | "weekly" | "monthly" | "yearly";
+            /** @description With `kind`: the repository's own words. */
+            tagline?: string;
         };
         Product: {
             slug: string;
@@ -66,6 +68,48 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listAlternatives: {
+        parameters: {
+            query: {
+                /** @description The product's slug: its `owner/repo` in lower case with `-` for other characters. */
+                p: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The most alike first. Empty when Ranker knows none. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        slug: string;
+                        rivals: {
+                            slug: string;
+                            name: string;
+                            /** @description The product's page on this server. */
+                            url: string;
+                            tagline: string;
+                            stars: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description `p` is missing or not a slug. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     listTrending: {
         parameters: {
             query?: {
@@ -73,6 +117,8 @@ export interface operations {
                 period?: "daily" | "weekly" | "monthly" | "yearly";
                 /** @description `1` also ranks lists of links, such as awesome-python. */
                 awesome?: "1";
+                /** @description Only one topic, such as `agents/mcp`, or one group, such as `apps`. Each row then has its `tagline`. */
+                kind?: string;
             };
             header?: never;
             path?: never;
@@ -355,6 +401,237 @@ export interface operations {
                 };
                 content: {
                     "image/svg+xml": string;
+                };
+            };
+        };
+    };
+    listTrendingGames: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The last scan, best first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description When it was scanned, in milliseconds. */
+                        at: number;
+                        items: {
+                            rank: number;
+                            title: string;
+                            url: string;
+                            /** @description A picture, or empty. */
+                            image: string;
+                            about: string;
+                            /** @description The maker, the video site, or the conference. */
+                            by: string;
+                            /** @description Where it is talked about, or empty. */
+                            discuss: string;
+                            /** @description YYYY-MM-DD, or empty. */
+                            published: string;
+                            /** @description Hacker News points. */
+                            points: number | null;
+                            comments: number | null;
+                            /** @description Talks: views on media.ccc.de. */
+                            views: number | null;
+                            /** @description Websites: the AI model its maker says made it, or empty. */
+                            made: string;
+                        }[];
+                        /** @description Games: the newest browser games not in `items`. Videos: new conference talks. */
+                        more: {
+                            rank: number;
+                            title: string;
+                            url: string;
+                            /** @description A picture, or empty. */
+                            image: string;
+                            about: string;
+                            /** @description The maker, the video site, or the conference. */
+                            by: string;
+                            /** @description Where it is talked about, or empty. */
+                            discuss: string;
+                            /** @description YYYY-MM-DD, or empty. */
+                            published: string;
+                            /** @description Hacker News points. */
+                            points: number | null;
+                            comments: number | null;
+                            /** @description Talks: views on media.ccc.de. */
+                            views: number | null;
+                            /** @description Websites: the AI model its maker says made it, or empty. */
+                            made: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Not scanned yet. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    listTrendingVideos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The last scan, best first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description When it was scanned, in milliseconds. */
+                        at: number;
+                        items: {
+                            rank: number;
+                            title: string;
+                            url: string;
+                            /** @description A picture, or empty. */
+                            image: string;
+                            about: string;
+                            /** @description The maker, the video site, or the conference. */
+                            by: string;
+                            /** @description Where it is talked about, or empty. */
+                            discuss: string;
+                            /** @description YYYY-MM-DD, or empty. */
+                            published: string;
+                            /** @description Hacker News points. */
+                            points: number | null;
+                            comments: number | null;
+                            /** @description Talks: views on media.ccc.de. */
+                            views: number | null;
+                            /** @description Websites: the AI model its maker says made it, or empty. */
+                            made: string;
+                        }[];
+                        /** @description Games: the newest browser games not in `items`. Videos: new conference talks. */
+                        more: {
+                            rank: number;
+                            title: string;
+                            url: string;
+                            /** @description A picture, or empty. */
+                            image: string;
+                            about: string;
+                            /** @description The maker, the video site, or the conference. */
+                            by: string;
+                            /** @description Where it is talked about, or empty. */
+                            discuss: string;
+                            /** @description YYYY-MM-DD, or empty. */
+                            published: string;
+                            /** @description Hacker News points. */
+                            points: number | null;
+                            comments: number | null;
+                            /** @description Talks: views on media.ccc.de. */
+                            views: number | null;
+                            /** @description Websites: the AI model its maker says made it, or empty. */
+                            made: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Not scanned yet. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    listTrendingWebsites: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The last scan, best first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description When it was scanned, in milliseconds. */
+                        at: number;
+                        items: {
+                            rank: number;
+                            title: string;
+                            url: string;
+                            /** @description A picture, or empty. */
+                            image: string;
+                            about: string;
+                            /** @description The maker, the video site, or the conference. */
+                            by: string;
+                            /** @description Where it is talked about, or empty. */
+                            discuss: string;
+                            /** @description YYYY-MM-DD, or empty. */
+                            published: string;
+                            /** @description Hacker News points. */
+                            points: number | null;
+                            comments: number | null;
+                            /** @description Talks: views on media.ccc.de. */
+                            views: number | null;
+                            /** @description Websites: the AI model its maker says made it, or empty. */
+                            made: string;
+                        }[];
+                        /** @description Games: the newest browser games not in `items`. Videos: new conference talks. */
+                        more: {
+                            rank: number;
+                            title: string;
+                            url: string;
+                            /** @description A picture, or empty. */
+                            image: string;
+                            about: string;
+                            /** @description The maker, the video site, or the conference. */
+                            by: string;
+                            /** @description Where it is talked about, or empty. */
+                            discuss: string;
+                            /** @description YYYY-MM-DD, or empty. */
+                            published: string;
+                            /** @description Hacker News points. */
+                            points: number | null;
+                            comments: number | null;
+                            /** @description Talks: views on media.ccc.de. */
+                            views: number | null;
+                            /** @description Websites: the AI model its maker says made it, or empty. */
+                            made: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Not scanned yet. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
                 };
             };
         };

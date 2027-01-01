@@ -117,3 +117,12 @@ test('the newest entry of the SDK changelog is the version that gets published',
   const changelog = await Bun.file(new URL('../sdk/CHANGELOG.md', import.meta.url)).text();
   expect(changelog.match(/^## (.+)$/m)[1]).toBe(version);
 });
+test('a chat on a person\'s own AI account goes to that provider, with the Flisk key', async () => {
+  const f = fake({});
+  const flisk = createFlisk({ inferenceKey: 'k', fetch: f.fetch });
+  await flisk.ai.accounts.chat('openai', { model: 'm', messages: [] });
+  expect(f.calls[0]).toMatchObject({ url: 'https://inference.flisk.si/providers/openai/v1/chat/completions', method: 'POST', headers: { authorization: 'Bearer k' } });
+  expect((await flisk.ai.accounts.models('..').catch((e) => e)).code).toBe('bad_id');
+  expect((await createFlisk({ fetch: f.fetch }).ai.accounts.list().catch((e) => e)).code).toBe('no_key');
+  expect(f.calls).toHaveLength(1);
+});

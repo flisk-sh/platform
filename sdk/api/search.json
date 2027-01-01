@@ -4,7 +4,7 @@
     "title": "Flisk Search API",
     "version": "1.0.0",
     "summary": "Find pages and read their text.",
-    "description": "Make a key at https://search.flisk.si/console/keys. It is free: 200 calls a day for one person, 5000 for everybody together. No question is stored. It finds pages on Wikipedia, GitHub, Stack Overflow, Hacker News and arXiv, and it reads any public page.",
+    "description": "Make a key at https://search.flisk.si/keys. It is free: 200 calls a day for one person, 5000 for everybody together. No question is stored. It finds pages on Wikipedia, GitHub, Stack Overflow, Hacker News and arXiv, and it reads any public page.",
     "license": {
       "name": "MIT",
       "identifier": "MIT"

@@ -34,6 +34,8 @@ export interface components {
             provider?: string;
             /** @description Providers to try in this order. */
             order?: string[];
+            /** @description The id of the Flisk project this computer is for, for your usage numbers. It gives no right to anything. */
+            project?: string;
             /**
              * @description windows starts a Windows pod (Daytona only, up to 4 vCPU and 16 GB). Its commands are PowerShell, and it costs more than Linux.
              * @default linux

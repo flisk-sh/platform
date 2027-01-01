@@ -1,5 +1,9 @@
 # Versions of @flisk-sh/sdk
 
+## 0.3.0
+
+New calls: `ai.accounts.list`, `models` and `chat` for a person's own AI accounts, and `ranker.alternatives`, `trendingGames`, `trendingVideos` and `trendingWebsites`. The types of Analytics, Citable, Fleet, AI and Ranker have the new fields of those products.
+
 ## 0.2.2
 
 The types of Still Supported have the new fields of that product: `release`, `releasedOn` and `endsOn`.
