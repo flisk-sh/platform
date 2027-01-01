@@ -2,6 +2,7 @@
 // output of npm or Vite. The names before "failed" are Ship's own (flisk-sh/ship src/app-kinds.js, src/deploy.js, src/pod.js). An error that is
 // not known here gets no explanation: Ship's line is then all we say.
 const WHY: [RegExp, string][] = [
+  [/^start failed: [\s\S]*\bERR_UNKNOWN_FILE_EXTENSION\b/, 'The server runs a file type that Node cannot run on its own. Build the server to JavaScript first, or run it with a tool that reads that type.'],
   [/^clone failed/, 'Ship could not get the code from GitHub. Check that the repository is public and its name is right.'],
   [/^nothing to run/, 'Ship found nothing to start. It needs a start script in package.json, or a build script and an index.html.'],
   [/^the API in .+ has no package\.json with a start script/, 'The API has no start script. Add one to its package.json.'],
