@@ -16,6 +16,7 @@ const WHY: [RegExp, string][] = [
   [/^build failed: [\s\S]*\bnpm (?:error|ERR!) (?:code EBADENGINE|engine Unsupported engine)\b/, 'A package needs a newer Node version than the build environment uses.'],
   [/^build failed: [\s\S]*\b(?:ENOTFOUND|EAI_AGAIN|ECONNREFUSED)\b[\s\S]*(?:registry|npmjs)/i, 'npm could not reach the package registry. Try deploying again in a few minutes.'],
   [/^build failed: [\s\S]*(?:heap out of memory|\bKilled\b)/, 'The build needed more memory than the computer has.'],
+  [/^build failed: [\s\S]*SyntaxError:\s*Unexpected end of input\b/, 'The file ends before its code is complete. Check the file named in the error for an unclosed bracket, quote or tag.'],
   [/^build failed: [\s\S]*(?:Cannot find module|ERR_MODULE_NOT_FOUND|Could not resolve|Failed to resolve import|Module not found)/, 'The build did not find a file or a package. Check that it is in the repository or in package.json, and that the capital letters in its name match.'],
   [/^build failed: [\s\S]*(?:: not found|command not found)/, 'The build uses a program that is not installed. Add it to package.json, commit and deploy again.'],
   [/^(?:jekyll build|build|upload|start) failed to start/, 'The app was not the problem: a step of Ship or of your provider failed. Try again.'],

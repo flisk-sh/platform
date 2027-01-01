@@ -21,6 +21,9 @@ test.each([
   ['build failed: npm error engine Unsupported engine: wanted: {"node":">=20"} (current: {"node":"18.19.0"})', 'newer Node version'],
   ['build failed: npm error code ENOTFOUND, getaddrinfo ENOTFOUND registry.npmjs.org', 'could not reach the package registry'],
   ['build failed: npm error code ERESOLVEX', 'ended with an error'],
+  ['build failed: SyntaxError: Unexpected end of input in src/App.tsx', 'file ends before'],
+  ['build failed: src/App.tsx:42\nSyntaxError: Unexpected end of input', 'file ends before'],
+  ['build failed: SyntaxError: Unexpected token in src/App.tsx', 'ended with an error'],
   // npm only warns about the engine and goes on: the failure is the later line.
   ['build failed: npm warn EBADENGINE Unsupported engine\nvite v7 building\nsh: 1: tsc: not found', 'not installed'],
   ['build failed: sh: 1: vite: not found', 'not installed'],

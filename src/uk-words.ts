@@ -420,6 +420,7 @@ export const words: Record<string, string> = {
   'A package needs a newer Node version than the build environment uses.': 'Пакет потребує новішої версії Node, ніж та, що використовується під час збірки.',
   'npm could not reach the package registry. Try deploying again in a few minutes.': 'npm не зміг звернутися до реєстру пакетів. Спробуй повторити деплой за кілька хвилин.',
   'The build needed more memory than the computer has.': 'Збірці забракло пам’яті комп’ютера.',
+  'The file ends before its code is complete. Check the file named in the error for an unclosed bracket, quote or tag.': 'Файл закінчується раніше, ніж завершується код. Перевір, чи у файлі, названому в помилці, закриті всі дужки, лапки й теги.',
   'The build did not find a file or a package. Check that it is in the repository or in package.json, and that the capital letters in its name match.': 'Збірка не знайшла файл або пакет. Перевір, чи він є в репозиторії або в package.json і чи збігаються великі літери в назві.',
   'The build uses a program that is not installed. Add it to package.json, commit and deploy again.': 'Збірка використовує програму, якої не встановлено. Додай її в package.json, зроби коміт і запусти деплой ще раз.',
   'The build ended with an error. Run the same build on your computer: the error usually shows there too.': 'Збірка завершилася помилкою. Запусти ту саму збірку на своєму комп’ютері: зазвичай помилку видно й там.',
