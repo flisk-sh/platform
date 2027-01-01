@@ -421,6 +421,7 @@ export const words: Record<string, string> = {
   'npm could not reach the package registry. Try deploying again in a few minutes.': 'npm не зміг звернутися до реєстру пакетів. Спробуй повторити деплой за кілька хвилин.',
   'The build needed more memory than the computer has.': 'Збірці забракло пам’яті комп’ютера.',
   'The build did not find a file or a package. Check that it is in the repository or in package.json, and that the capital letters in its name match.': 'Збірка не знайшла файл або пакет. Перевір, чи він є в репозиторії або в package.json і чи збігаються великі літери в назві.',
+  'Move await into an async function, or use a JavaScript module if await is at the top level.': 'Перенеси await в асинхронну функцію або використай модуль JavaScript, якщо await стоїть на верхньому рівні.',
   'The build uses a program that is not installed. Add it to package.json, commit and deploy again.': 'Збірка використовує програму, якої не встановлено. Додай її в package.json, зроби коміт і запусти деплой ще раз.',
   'The build ended with an error. Run the same build on your computer: the error usually shows there too.': 'Збірка завершилася помилкою. Запусти ту саму збірку на своєму комп’ютері: зазвичай помилку видно й там.',
   'The API and the website use the same port. Give the API another one in its service.json and in vite.config.ts.': 'API і сайт використовують той самий порт. Задай для API інший у його service.json і у vite.config.ts.',
