@@ -17,6 +17,85 @@
   ],
   "security": [],
   "paths": {
+    "/api/rivals": {
+      "get": {
+        "operationId": "listAlternatives",
+        "summary": "Up to three alternatives of one product",
+        "parameters": [
+          {
+            "name": "p",
+            "in": "query",
+            "required": true,
+            "description": "The product's slug: its `owner/repo` in lower case with `-` for other characters.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The most alike first. Empty when Ranker knows none.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "slug",
+                    "rivals"
+                  ],
+                  "properties": {
+                    "slug": {
+                      "type": "string"
+                    },
+                    "rivals": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "slug",
+                          "name",
+                          "url",
+                          "tagline",
+                          "stars"
+                        ],
+                        "properties": {
+                          "slug": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "The product's page on this server."
+                          },
+                          "tagline": {
+                            "type": "string"
+                          },
+                          "stars": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`p` is missing or not a slug.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/trending": {
       "get": {
         "operationId": "listTrending",
@@ -48,6 +127,15 @@
               "enum": [
                 "1"
               ]
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "description": "Only one topic, such as `agents/mcp`, or one group, such as `apps`. Each row then has its `tagline`.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -511,6 +599,597 @@
           }
         }
       }
+    },
+    "/api/v1/games": {
+      "get": {
+        "operationId": "listTrendingGames",
+        "summary": "Trending games",
+        "description": "Browser games only, shown on Hacker News: in `items` the trending ones, in `more` the newest of the rest. Scanned daily.",
+        "responses": {
+          "200": {
+            "description": "The last scan, best first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "at",
+                    "items",
+                    "more"
+                  ],
+                  "properties": {
+                    "at": {
+                      "type": "integer",
+                      "description": "When it was scanned, in milliseconds."
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "rank",
+                          "title",
+                          "url",
+                          "image",
+                          "about",
+                          "by",
+                          "discuss",
+                          "published",
+                          "points",
+                          "comments",
+                          "views",
+                          "made"
+                        ],
+                        "properties": {
+                          "rank": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "image": {
+                            "type": "string",
+                            "description": "A picture, or empty."
+                          },
+                          "about": {
+                            "type": "string"
+                          },
+                          "by": {
+                            "type": "string",
+                            "description": "The maker, the video site, or the conference."
+                          },
+                          "discuss": {
+                            "type": "string",
+                            "description": "Where it is talked about, or empty."
+                          },
+                          "published": {
+                            "type": "string",
+                            "description": "YYYY-MM-DD, or empty."
+                          },
+                          "points": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Hacker News points."
+                          },
+                          "comments": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "views": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Talks: views on media.ccc.de."
+                          },
+                          "made": {
+                            "type": "string",
+                            "description": "Websites: the AI model its maker says made it, or empty."
+                          }
+                        }
+                      }
+                    },
+                    "more": {
+                      "type": "array",
+                      "description": "Games: the newest browser games not in `items`. Videos: new conference talks.",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "rank",
+                          "title",
+                          "url",
+                          "image",
+                          "about",
+                          "by",
+                          "discuss",
+                          "published",
+                          "points",
+                          "comments",
+                          "views",
+                          "made"
+                        ],
+                        "properties": {
+                          "rank": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "image": {
+                            "type": "string",
+                            "description": "A picture, or empty."
+                          },
+                          "about": {
+                            "type": "string"
+                          },
+                          "by": {
+                            "type": "string",
+                            "description": "The maker, the video site, or the conference."
+                          },
+                          "discuss": {
+                            "type": "string",
+                            "description": "Where it is talked about, or empty."
+                          },
+                          "published": {
+                            "type": "string",
+                            "description": "YYYY-MM-DD, or empty."
+                          },
+                          "points": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Hacker News points."
+                          },
+                          "comments": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "views": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Talks: views on media.ccc.de."
+                          },
+                          "made": {
+                            "type": "string",
+                            "description": "Websites: the AI model its maker says made it, or empty."
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not scanned yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/videos": {
+      "get": {
+        "operationId": "listTrendingVideos",
+        "summary": "Trending videos",
+        "description": "Videos voted up on Hacker News, and new conference talks from media.ccc.de. Scanned daily.",
+        "responses": {
+          "200": {
+            "description": "The last scan, best first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "at",
+                    "items",
+                    "more"
+                  ],
+                  "properties": {
+                    "at": {
+                      "type": "integer",
+                      "description": "When it was scanned, in milliseconds."
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "rank",
+                          "title",
+                          "url",
+                          "image",
+                          "about",
+                          "by",
+                          "discuss",
+                          "published",
+                          "points",
+                          "comments",
+                          "views",
+                          "made"
+                        ],
+                        "properties": {
+                          "rank": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "image": {
+                            "type": "string",
+                            "description": "A picture, or empty."
+                          },
+                          "about": {
+                            "type": "string"
+                          },
+                          "by": {
+                            "type": "string",
+                            "description": "The maker, the video site, or the conference."
+                          },
+                          "discuss": {
+                            "type": "string",
+                            "description": "Where it is talked about, or empty."
+                          },
+                          "published": {
+                            "type": "string",
+                            "description": "YYYY-MM-DD, or empty."
+                          },
+                          "points": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Hacker News points."
+                          },
+                          "comments": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "views": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Talks: views on media.ccc.de."
+                          },
+                          "made": {
+                            "type": "string",
+                            "description": "Websites: the AI model its maker says made it, or empty."
+                          }
+                        }
+                      }
+                    },
+                    "more": {
+                      "type": "array",
+                      "description": "Games: the newest browser games not in `items`. Videos: new conference talks.",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "rank",
+                          "title",
+                          "url",
+                          "image",
+                          "about",
+                          "by",
+                          "discuss",
+                          "published",
+                          "points",
+                          "comments",
+                          "views",
+                          "made"
+                        ],
+                        "properties": {
+                          "rank": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "image": {
+                            "type": "string",
+                            "description": "A picture, or empty."
+                          },
+                          "about": {
+                            "type": "string"
+                          },
+                          "by": {
+                            "type": "string",
+                            "description": "The maker, the video site, or the conference."
+                          },
+                          "discuss": {
+                            "type": "string",
+                            "description": "Where it is talked about, or empty."
+                          },
+                          "published": {
+                            "type": "string",
+                            "description": "YYYY-MM-DD, or empty."
+                          },
+                          "points": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Hacker News points."
+                          },
+                          "comments": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "views": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Talks: views on media.ccc.de."
+                          },
+                          "made": {
+                            "type": "string",
+                            "description": "Websites: the AI model its maker says made it, or empty."
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not scanned yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/websites": {
+      "get": {
+        "operationId": "listTrendingWebsites",
+        "summary": "Trending websites",
+        "description": "Live sites shown on Hacker News or Bluesky: items say an AI model made them, more are very highly voted. Scanned daily.",
+        "responses": {
+          "200": {
+            "description": "The last scan, best first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "at",
+                    "items",
+                    "more"
+                  ],
+                  "properties": {
+                    "at": {
+                      "type": "integer",
+                      "description": "When it was scanned, in milliseconds."
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "rank",
+                          "title",
+                          "url",
+                          "image",
+                          "about",
+                          "by",
+                          "discuss",
+                          "published",
+                          "points",
+                          "comments",
+                          "views",
+                          "made"
+                        ],
+                        "properties": {
+                          "rank": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "image": {
+                            "type": "string",
+                            "description": "A picture, or empty."
+                          },
+                          "about": {
+                            "type": "string"
+                          },
+                          "by": {
+                            "type": "string",
+                            "description": "The maker, the video site, or the conference."
+                          },
+                          "discuss": {
+                            "type": "string",
+                            "description": "Where it is talked about, or empty."
+                          },
+                          "published": {
+                            "type": "string",
+                            "description": "YYYY-MM-DD, or empty."
+                          },
+                          "points": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Hacker News points."
+                          },
+                          "comments": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "views": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Talks: views on media.ccc.de."
+                          },
+                          "made": {
+                            "type": "string",
+                            "description": "Websites: the AI model its maker says made it, or empty."
+                          }
+                        }
+                      }
+                    },
+                    "more": {
+                      "type": "array",
+                      "description": "Games: the newest browser games not in `items`. Videos: new conference talks.",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "rank",
+                          "title",
+                          "url",
+                          "image",
+                          "about",
+                          "by",
+                          "discuss",
+                          "published",
+                          "points",
+                          "comments",
+                          "views",
+                          "made"
+                        ],
+                        "properties": {
+                          "rank": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "image": {
+                            "type": "string",
+                            "description": "A picture, or empty."
+                          },
+                          "about": {
+                            "type": "string"
+                          },
+                          "by": {
+                            "type": "string",
+                            "description": "The maker, the video site, or the conference."
+                          },
+                          "discuss": {
+                            "type": "string",
+                            "description": "Where it is talked about, or empty."
+                          },
+                          "published": {
+                            "type": "string",
+                            "description": "YYYY-MM-DD, or empty."
+                          },
+                          "points": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Hacker News points."
+                          },
+                          "comments": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "views": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Talks: views on media.ccc.de."
+                          },
+                          "made": {
+                            "type": "string",
+                            "description": "Websites: the AI model its maker says made it, or empty."
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not scanned yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -549,6 +1228,10 @@
               "monthly",
               "yearly"
             ]
+          },
+          "tagline": {
+            "type": "string",
+            "description": "With `kind`: the repository's own words."
           }
         },
         "required": [

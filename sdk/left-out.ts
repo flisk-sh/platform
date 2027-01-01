@@ -14,6 +14,7 @@ export const LEFT_OUT: Record<string, Record<string, string>> = {
   host: { startHost: CHANGES, stopHost: CHANGES },
   inference: {
     createMessage: "Use Anthropic's own SDK with our address.", countTokens: "Use Anthropic's own SDK with our address.", createTranscription: 'The same as transcribe, under the name that OpenAI uses.',
+    saveAiAccountKey: 'A person connects their own AI account.', disconnectAiAccount: 'A person disconnects their own AI account.',
     listBrowserModels: 'For our own pages.', createGuestMessage: 'For our own pages, without a key.', transcribeAsGuest: 'For our own pages, without a key.',
   },
   jobs: { postJob: CHANGES, claimJob: CHANGES, releaseJob: CHANGES, submitJob: CHANGES, acceptJob: CHANGES, rejectJob: CHANGES, cancelJob: CHANGES, getMe: BOARD, countToolCalls: COUNT },

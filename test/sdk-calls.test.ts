@@ -21,13 +21,14 @@ const SITE = ['example.com', { signal: undefined }];
 /** One way to call each function of the SDK, with every option that it adds itself. */
 const USES: Record<string, unknown[]> = {
   'ai.chat': [{ messages: [{ role: 'user', content: 'Hello' }], max_tokens: 9 }], 'ai.ask': ['Hello'], 'ai.models': [], 'ai.choose': [{ state: 'a', questions: {} }], 'ai.transcribe': ['UklGRg=='], 'ai.draw': [{ prompt: 'a cat', login: 'ada' }], 'ai.catalog': [],
+  'ai.accounts.list': [], 'ai.accounts.models': ['openai'], 'ai.accounts.chat': ['openai', { model: 'm', messages: [{ role: 'user', content: 'Hello' }] }],
   'pods.start': [], 'pods.run': ['a/b', 'ls', { timeout: 5 }], 'pods.stop': ['p'], 'pods.list': [{ status: 'running' }], 'pods.history': ['p'], 'pods.readFile': ['p', '/a b'], 'pods.writeFile': ['p', { path: '/a', content: 'x' }], 'pods.prices': [],
   'search.find': ['bun', { numResults: 3 }], 'search.read': ['https://a.com', { text: true }], 'search.answer': ['what is bun'], 'search.usage': [],
   'search.sites.list': [], 'search.sites.get': ['s'], 'search.sites.pages': ['s', { state: 'in' }], 'search.sites.sitemap': ['s'], 'search.sites.inspect': ['s', 'https://a.com/'],
   'hosts.catalog': [], 'hosts.sandboxes': [], 'hosts.list': [], 'hosts.get': ['h'], 'hosts.providers': [],
   'analytics.sites': [], 'analytics.stats': SITE, 'analytics.clicks': SITE, 'analytics.heatmap': SITE, 'analytics.endowment': SITE, 'analytics.stuck': [{ days: 7 }], 'analytics.find': ['poland'], 'analytics.visitors': [], 'analytics.logs': SITE, 'analytics.snippet': SITE,
   'check.all': [{ site: 'a.com', repo: 'o/r' }], 'check.citable': ['https://a.com', { fresh: true }], 'check.linkPreview': ['https://a.com', { fresh: false }], 'check.readme': ['o/r'], 'check.readmeText': ['# a', { type: 'cli' }], 'check.email': ['a.com'], 'check.actions': ['o/r'], 'check.versions': ['o/r'], 'check.supportDates': ['nodejs'], 'check.packages': [['react', 'vue'], { ecosystem: 'npm' }],
-  'ranker.trending': [{ period: 'daily' }], 'ranker.find': ['bun'], 'ranker.products': [], 'ranker.stars': ['https://github.com/o/r'], 'ranker.trends': [], 'ranker.lines': [], 'ranker.websites': [{ limit: 5 }],
+  'ranker.trending': [{ period: 'daily' }], 'ranker.find': ['bun'], 'ranker.products': [], 'ranker.stars': ['https://github.com/o/r'], 'ranker.trends': [], 'ranker.lines': [], 'ranker.websites': [{ limit: 5 }], 'ranker.alternatives': ['o-r'], 'ranker.trendingGames': [], 'ranker.trendingVideos': [], 'ranker.trendingWebsites': [],
   'drawings.svg': ['o/r'], 'drawings.words': ['o/r'], 'drawings.draw': [{ name: 'a', layers: [] }],
   'grow.plan': ['https://a.com', { about: 'x' }], 'grow.get': ['g'], 'grow.rewrite': [{ id: 'g', kind: 'email', index: 0 }],
   'translate.text': ['hello', { to: 'uk' }], 'translate.languages': [],

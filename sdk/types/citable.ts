@@ -15,6 +15,8 @@ export interface components {
             grade: "A" | "B" | "C" | "D" | "F";
             checks: components["schemas"]["Check"][];
             crawlers: components["schemas"]["Crawler"][];
+            /** @description Access, JavaScript and what the page says, told apart. */
+            causes?: components["schemas"]["Cause"][];
             /** @description Why the page could not be read. */
             error?: string;
             page?: components["schemas"]["Page"];
@@ -22,6 +24,16 @@ export interface components {
             partial?: number;
             /** @description Files that gave no answer. They were not checked; they may exist. */
             unread?: string[];
+        };
+        Cause: {
+            /** @enum {string} */
+            id: "access" | "javascript" | "statement";
+            /**
+             * @description likely: seen from outside, only the site's logs can say. yours: for a person to judge.
+             * @enum {string}
+             */
+            state: "found" | "likely" | "clear" | "yours" | "unknown";
+            summary: string;
         };
         Check: {
             /** @description Such as ai-crawlers or llms-txt. */

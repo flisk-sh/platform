@@ -25,7 +25,7 @@ Most calls need no key. These do, and each key works only for its own product:
 | `inferenceKey` | `ai` | [inference.flisk.si](https://inference.flisk.si/keys) |
 | `searchKey` | `search` | [search.flisk.si](https://search.flisk.si/console/keys) |
 | `fleetKey` | `pods` | [fleet.flisk.si](https://fleet.flisk.si/keys) |
-| `analyticsKey` | `analytics` | [analytics.flisk.si](https://analytics.flisk.si/tokens) |
+| `analyticsKey` | `analytics` | [analytics.flisk.si](https://analytics.flisk.si/keys) |
 | `partnersKey` | `partners.sites` | [partners.flisk.si](https://partners.flisk.si/developers) |
 | `hostKey` | `hosts.list`, `hosts.get`, `hosts.providers` | [host.flisk.si](https://host.flisk.si/keys) |
 
@@ -42,13 +42,13 @@ Keep keys on your server. In a web page or a web worker `createFlisk` throws whe
 
 | Part | Calls |
 | --- | --- |
-| `ai` | `ask`, `chat`, `models`, `choose`, `transcribe`, `draw`, `catalog` |
+| `ai` | `ask`, `chat`, `models`, `choose`, `transcribe`, `draw`, `catalog`, and your own AI accounts: `accounts.list`, `models`, `chat` |
 | `search` | `find`, `read`, `answer`, `usage`, and your own sites: `sites.list`, `get`, `pages`, `sitemap`, `inspect` |
 | `pods` | `start`, `run`, `stop`, `list`, `history`, `readFile`, `writeFile`, `prices`. A pod can cost money at your provider: stop it when you are done |
 | `analytics` | `sites`, `stats`, `clicks`, `heatmap`, `endowment`, `stuck`, `find`, `visitors`, `logs`, `snippet` |
 | `check` | `all`, `citable`, `linkPreview`, `readme`, `readmeText`, `email`, `actions`, `versions`, `supportDates`, `packages` |
 | `hosts` | `catalog`, `sandboxes`, `list`, `get`, `providers` |
-| `ranker` | `trending`, `find`, `products`, `stars`, `trends`, `lines`, `websites` |
+| `ranker` | `trending`, `find`, `products`, `stars`, `trends`, `lines`, `websites`, `alternatives`, `trendingGames`, `trendingVideos`, `trendingWebsites` |
 | `drawings` | `svg`, `words`, `draw` |
 | `grow` | `plan`, `get`, `rewrite` |
 | `translate`, `maps`, `library`, `videos`, `tools` | `translate.text`, `translate.languages`, `maps.route`, `maps.weather`, `maps.dayOut`, `maps.reports`, `library.find`, `library.summary`, `library.article`, `videos.find`, `tools.find`, `tools.get` |

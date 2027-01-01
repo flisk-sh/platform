@@ -63,7 +63,7 @@ export interface FliskOptions {
   searchKey?: string;
   /** From https://host.flisk.si/keys */
   hostKey?: string;
-  /** From https://analytics.flisk.si/tokens */
+  /** From https://analytics.flisk.si/keys */
   analyticsKey?: string;
   /** From https://partners.flisk.si/developers */
   partnersKey?: string;
@@ -92,6 +92,9 @@ const isPage = () => typeof window !== 'undefined' && typeof document !== 'undef
 const isWebWorker = () => 'WorkerGlobalScope' in globalThis && 'location' in globalThis && globalThis.location !== undefined && !('Deno' in globalThis);
 
 interface Sent { method?: string; key?: string; keyName?: string; query?: object; body?: unknown; signal?: AbortSignal; as?: 'json' | 'text' | 'lines' }
+
+/** An AI provider that a person can connect. */
+export type Provider = Inference['listProviderModels']['parameters']['path']['provider'];
 
 export function createFlisk({ fetch: fetchFn = (url, init) => globalThis.fetch(url, init), ...keys }: FliskOptions = {}) {
   // Anyone can read a key that is sent to a browser. Every option except `fetch` is a key.
@@ -160,6 +163,15 @@ export function createFlisk({ fetch: fetchFn = (url, init) => globalThis.fetch(u
       draw: ({ signal, ...body }: Body<Inference['drawImage']> & { login: string } & Signal) => inference<Inference['drawImage']>('/images/generate', body, signal),
       /** Every model and what it can do. No key. */
       catalog: (options?: Signal) => read<Inference['listCatalog']>('https://inference.flisk.si/v1/catalog', options),
+      /** AI providers a person uses with their own account, through our address. Needs inferenceKey. */
+      accounts: {
+        /** The providers, and which are connected. */
+        list: (options?: Signal) => inference<Inference['listAiAccounts']>('/ai-accounts', undefined, options?.signal),
+        /** The models of one provider, on the person's account. */
+        models: async (provider: Provider, { signal }: Signal = {}) => call<Answer<Inference['listProviderModels']>>(`https://inference.flisk.si/providers/${id(provider)}/v1/models`, { key: keys.inferenceKey, keyName: 'inferenceKey', signal }),
+        /** A chat on the person's account: the provider's own answer. */
+        chat: async (provider: Provider, { signal, ...body }: Body<Inference['createProviderChatCompletion']> & Signal) => call<Answer<Inference['createProviderChatCompletion']>>(`https://inference.flisk.si/providers/${id(provider)}/v1/chat/completions`, { method: 'POST', key: keys.inferenceKey, keyName: 'inferenceKey', body, signal }),
+      },
     },
     /** Linux machines for agents, from fleet.flisk.si. Needs fleetKey. A pod can cost money at your provider: stop it when done. */
     pods: {
@@ -259,6 +271,11 @@ export function createFlisk({ fetch: fetchFn = (url, init) => globalThis.fetch(u
       lines: (options?: Signal) => read<Ranker['getProductLines']>('https://ranker.flisk.si/api/v1/trends/products', options),
       /** Products that have a website and no repository. */
       websites: (options?: Options<Ranker['listWebsites']>) => read<Ranker['listWebsites']>('https://ranker.flisk.si/api/v1/seed', options),
+      /** Up to three alternatives of one product. `p` is its owner/name in lower case, with - between. */
+      alternatives: (p: string, options?: Signal) => read<Ranker['listAlternatives']>('https://ranker.flisk.si/api/rivals', { ...options, p }),
+      trendingGames: (options?: Signal) => read<Ranker['listTrendingGames']>('https://ranker.flisk.si/api/v1/games', options),
+      trendingVideos: (options?: Signal) => read<Ranker['listTrendingVideos']>('https://ranker.flisk.si/api/v1/videos', options),
+      trendingWebsites: (options?: Signal) => read<Ranker['listTrendingWebsites']>('https://ranker.flisk.si/api/v1/websites', options),
     },
     /** A repository drawn as a city of its dependencies, from gardener.flisk.si. No key. */
     drawings: {

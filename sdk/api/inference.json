@@ -440,6 +440,512 @@
         }
       }
     },
+    "/v1/ai-accounts": {
+      "get": {
+        "operationId": "listAiAccounts",
+        "summary": "The AI providers a person can use with their own account, and which are connected",
+        "description": "To connect one, open its `connect` address in the person's browser, then call this again until `state` is `connected`. No login or key of a provider is ever in the answer.",
+        "responses": {
+          "200": {
+            "description": "Every provider, in the order to show.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "const": "list"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AiAccount"
+                      }
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No API key, or one that does not work.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This key answers other people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/ai-accounts/{provider}": {
+      "put": {
+        "operationId": "saveAiAccountKey",
+        "summary": "Save a key the person already has at a provider",
+        "description": "For an app that holds the key already. It is kept encrypted and never sent back.",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "openrouter",
+                "opencode-go",
+                "martllm",
+                "openai",
+                "anthropic",
+                "opencode",
+                "bedrock",
+                "fireworks"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "That does not look like an API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No API key, or one that does not work.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This key answers other people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such provider.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "disconnectAiAccount",
+        "summary": "Disconnect an AI account",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "openrouter",
+                "opencode-go",
+                "martllm",
+                "openai",
+                "anthropic",
+                "opencode",
+                "bedrock",
+                "fireworks"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "We forgot it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ended": {
+                      "type": "boolean",
+                      "description": "true when the login does not work at the provider any more. false: the person ends it at `manage`."
+                    },
+                    "manage": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ended",
+                    "manage"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No API key, or one that does not work.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This key answers other people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such provider.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/providers/{provider}/v1/models": {
+      "get": {
+        "operationId": "listProviderModels",
+        "summary": "The models of one provider, on the person's own account",
+        "description": "The provider's own answer, unchanged.",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "openrouter",
+                "opencode-go",
+                "martllm",
+                "openai",
+                "anthropic",
+                "opencode",
+                "bedrock",
+                "fireworks"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The provider's list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No API key, or one that does not work.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not connected, or has to be connected again (`not_connected`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such provider.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls in a minute, or a daily limit is used up. Daily limits start again at 00:00 UTC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The provider did not answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The provider did not renew the sign-in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/providers/{provider}/v1/chat/completions": {
+      "post": {
+        "operationId": "createProviderChatCompletion",
+        "summary": "Answer a chat on the person's own account at a provider",
+        "description": "OpenAI's Chat Completions, sent to the provider as it is, with tools, pictures and streams, up to 4 MB. `model` is the provider's own name. It does not use the free limits. Other answers of the provider, such as 400 or 402, pass through.",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "openrouter",
+                "opencode-go",
+                "martllm",
+                "openai",
+                "anthropic",
+                "opencode",
+                "bedrock",
+                "fireworks"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string"
+                  },
+                  "messages": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "required": [
+                  "model",
+                  "messages"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "description": "The provider's stream, when `stream` is true."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not JSON or names no model.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No API key, or one that does not work.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not connected, or has to be connected again (`not_connected`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such provider.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls in a minute, or a daily limit is used up. Daily limits start again at 00:00 UTC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The provider did not answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The provider did not renew the sign-in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/choices": {
       "post": {
         "operationId": "choose",
@@ -1164,7 +1670,7 @@
       "post": {
         "operationId": "transcribeAsGuest",
         "summary": "Speech to text without a key, for Flisk apps",
-        "description": "Up to 15 seconds. Web pages cannot call it.",
+        "description": "Up to 15 seconds. Web pages cannot call it: they put https://inference.flisk.si/voice/frame in a frame.",
         "security": [],
         "parameters": [
           {
@@ -1227,7 +1733,7 @@
             }
           },
           "403": {
-            "description": "The call came from a web page.",
+            "description": "The call came from another web page.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1283,7 +1789,7 @@
       "key": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Make a key at https://inference.flisk.si/?section=keys and keep it on your server."
+        "description": "Make a key at https://inference.flisk.si/keys and keep it on your server."
       }
     },
     "schemas": {
@@ -1604,6 +2110,59 @@
           "key",
           "model",
           "tags"
+        ],
+        "additionalProperties": false
+      },
+      "AiAccount": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sign_in": {
+            "type": "boolean",
+            "description": "true: connected with one press. false: the person pastes a key on the page that `connect` opens."
+          },
+          "state": {
+            "enum": [
+              "none",
+              "waiting",
+              "connected"
+            ],
+            "description": "waiting: a sign-in at the provider is not finished."
+          },
+          "connected": {
+            "type": "boolean",
+            "description": "true also while the person connects again."
+          },
+          "since": {
+            "type": "string",
+            "description": "When it was connected. It changes when the person connects again."
+          },
+          "connect": {
+            "type": "string",
+            "description": "The page to open in the person's browser."
+          },
+          "base_url": {
+            "type": "string",
+            "description": "The base address for a program that speaks OpenAI's format, with the Flisk key."
+          },
+          "note": {
+            "type": "string",
+            "description": "One thing to know before connecting."
+          }
+        },
+        "required": [
+          "provider",
+          "name",
+          "sign_in",
+          "state",
+          "connected",
+          "connect",
+          "base_url"
         ],
         "additionalProperties": false
       },

@@ -169,7 +169,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description { current, previous, step, series, live, panels, entries, insights } */
+            /** @description { current, previous, bounceChange, step, series, live, panels, entries, insights } */
             200: {
                 headers: {
                     [name: string]: unknown;

@@ -1281,7 +1281,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "fleet_...",
-        "description": "A fleet key made in the Console at /console?section=keys. Send it as \"Authorization: Bearer fleet_...\"."
+        "description": "A fleet key made in the Console at /keys. Send it as \"Authorization: Bearer fleet_...\"."
       }
     },
     "schemas": {
@@ -1366,6 +1366,10 @@
               "type": "string"
             },
             "description": "Providers to try in this order."
+          },
+          "project": {
+            "type": "string",
+            "description": "The id of the Flisk project this computer is for, for your usage numbers. It gives no right to anything."
           },
           "os": {
             "type": "string",
