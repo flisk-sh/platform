@@ -8,6 +8,7 @@ const WHY: [RegExp, string][] = [
   [/^the website in .+ has no build script and index\.html/, 'Ship runs a website together with its API only when Vite builds it. The website needs a build script and an index.html.'],
   [/^build made no dist/, 'The build ended without an error, but its result was not found. Ship looks for an index.html in dist, build or out.'],
   [/^start failed: [\s\S]*\bERR_REQUIRE_ESM\b/, 'A package in the app is written only as an ES module, and the app loads it with require(). Load it with import, or use an older version of the package.'],
+  [/^(?:start|build) failed: [\s\S]*\bERR_PACKAGE_PATH_NOT_EXPORTED\b/, 'The app imports a file from a package that the package does not share. Use the name the package documents, or pick another version of it.'],
   [/^build failed: [\s\S]*(?:can only install packages when|package-lock\.json.*(?:sync|not match))/i, 'package-lock.json does not match package.json. Run npm install, commit both files and deploy again.'],
   [/^build failed: [\s\S]*\bERR_PNPM_OUTDATED_LOCKFILE\b/, 'pnpm-lock.yaml does not match package.json. Run pnpm install, commit both files and deploy again.'],
   [/^build failed: [\s\S]*\bnpm (?:error|ERR!) code EINTEGRITY\b/, 'A downloaded package did not match its checksum in the lockfile. Run npm install on your computer, commit the updated lockfile and deploy again.'],
