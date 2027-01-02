@@ -6,6 +6,8 @@ import { words } from '../src/uk-words.ts';
 
 const uk = translator(words);
 test.each([
+  ['start failed: TypeError [ERR_UNKNOWN_FILE_EXTENSION]: Unknown file extension ".ts" for /app/server/index.ts', 'file type that Node cannot run'],
+  ['start failed: TypeError [ERR_UNKNOWN_FILE_EXTENSION]: Unknown file extension ".tsx" for /app/main.tsx', 'file type that Node cannot run'],
   ["clone failed: fatal: could not read Username for 'https://github.com'", 'from GitHub'],
   ['nothing to run: ship starts a repo with a package.json start script, or builds one with a build script and an index.html, and this repo has neither', 'nothing to start'],
   ['the API in api has no package.json with a start script: Ship runs JavaScript and TypeScript APIs only, for now', 'has no start script'],
