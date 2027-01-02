@@ -12,6 +12,7 @@ const WHY: [RegExp, string][] = [
   [/^(?:start|flisk up) failed: [\s\S]*\b(?:EADDRINUSE|address already in use)\b/i, 'The app tried to use a port that another program already uses. The app has to listen on the port from the PORT variable, not on a fixed one.'],
   [/^build failed: [\s\S]*(?:can only install packages when|package-lock\.json.*(?:sync|not match))/i, 'package-lock.json does not match package.json. Run npm install, commit both files and deploy again.'],
   [/^build failed: [\s\S]*\bERR_PNPM_OUTDATED_LOCKFILE\b/, 'pnpm-lock.yaml does not match package.json. Run pnpm install, commit both files and deploy again.'],
+  [/^build failed: [\s\S]*\bnpm (?:error|ERR!) code EJSONPARSE\b[\s\S]*\bpackage\.json\b/, 'package.json has a mistake in its JSON, usually a comma too many or a missing quote. Open the file and fix the line the error names.'],
   [/^build failed: [\s\S]*\bnpm (?:error|ERR!) code EINTEGRITY\b/, 'A downloaded package did not match its checksum in the lockfile. Run npm install on your computer, commit the updated lockfile and deploy again.'],
   [/^build failed: [\s\S]*\bnpm (?:error|ERR!) code ERESOLVE\b/, 'Two packages need different versions of the same package. Run npm install on your computer, fix the versions it names, commit both files and deploy again.'],
   [/^build failed: [\s\S]*\b(?:EACCES|permission denied)\b/i, 'The build did not have permission to write or run a file. Check file permissions and avoid writing outside the project folder.'],
