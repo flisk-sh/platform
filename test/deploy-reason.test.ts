@@ -30,6 +30,7 @@ test.each([
   ['build failed: npm warn EBADENGINE Unsupported engine\nvite v7 building\nsh: 1: tsc: not found', 'not installed'],
   ['build failed: sh: 1: vite: not found', 'not installed'],
   ["build failed: Error: Cannot find module './App.jsx'", 'did not find a file'],
+  ['build failed: npm error code ENOSPC: no space left on device, write', 'ran out of disk space'],
   ['build failed: FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory', 'more memory'],
   ['build failed: exit 1', 'ended with an error'],
   ['jekyll build failed: Liquid Exception', 'ended with an error'],
