@@ -31,6 +31,9 @@ test.each([
   ["build failed: EACCES: permission denied, open '/app/dist/index.html'", 'did not have permission'],
   ['build failed: npm error engine Unsupported engine: wanted: {"node":">=20"} (current: {"node":"18.19.0"})', 'newer Node version'],
   ['build failed: npm error code ENOTFOUND, getaddrinfo ENOTFOUND registry.npmjs.org', 'could not reach the package registry'],
+  ['build failed: npm error code ENETUNREACH, network request to https://registry.npmjs.org failed', 'could not reach the network'],
+  ['build failed: fetching dependencies\nError: connect ENETUNREACH 192.0.2.1:443', 'could not reach the network'],
+  ['build failed: Error: the ENETUNREACH_RETRY setting is invalid', 'ended with an error'],
   ['build failed: npm error code ERESOLVEX', 'ended with an error'],
   // npm only warns about the engine and goes on: the failure is the later line.
   ['build failed: npm warn EBADENGINE Unsupported engine\nvite v7 building\nsh: 1: tsc: not found', 'not installed'],

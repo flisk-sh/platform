@@ -420,6 +420,7 @@ export const words: Record<string, string> = {
   'The app tried to use a port that another program already uses. The app has to listen on the port from the PORT variable, not on a fixed one.': 'Застосунок намагався використати порт, який уже зайнятий. Він має слухати порт зі змінної PORT, а не фіксований.',
   'The build did not have permission to write or run a file. Check file permissions and avoid writing outside the project folder.': 'Збірці забракло прав на запис або запуск файлу. Перевір права доступу й не пиши за межами теки проєкту.',
   'A package needs a newer Node version than the build environment uses.': 'Пакет потребує новішої версії Node, ніж та, що використовується під час збірки.',
+  'The build could not reach the network. This is usually temporary. Try deploying again.': 'Збірка не змогла підключитися до мережі. Зазвичай це тимчасово. Спробуй розгорнути ще раз.',
   'npm could not reach the package registry. Try deploying again in a few minutes.': 'npm не зміг звернутися до реєстру пакетів. Спробуй повторити деплой за кілька хвилин.',
   'The build reads a file that is not in the repository. Check that the file name and its capital letters match, and that the file is committed.': 'Збірка читає файл, якого немає в репозиторії. Перевір, чи збігається регістр літер у назві файлу і чи файл закомічено.',
   'The build needed more memory than the computer has.': 'Збірці забракло пам’яті комп’ютера.',
