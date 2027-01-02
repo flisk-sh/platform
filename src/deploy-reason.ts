@@ -18,6 +18,7 @@ const WHY: [RegExp, string][] = [
   [/^build failed: [\s\S]*\b(?:EACCES|permission denied)\b/i, 'The build did not have permission to write or run a file. Check file permissions and avoid writing outside the project folder.'],
   [/^build failed: [\s\S]*\bnpm (?:error|ERR!) (?:code EBADENGINE|engine Unsupported engine)\b/, 'A package needs a newer Node version than the build environment uses.'],
   [/^build failed: [\s\S]*\b(?:ENOTFOUND|EAI_AGAIN|ECONNREFUSED)\b[\s\S]*(?:registry|npmjs)/i, 'npm could not reach the package registry. Try deploying again in a few minutes.'],
+  [/^build failed: [\s\S]*\bENOENT:\s+no such file or directory,\s+open\s+['"]/, 'The build reads a file that is not in the repository. Check that the file name and its capital letters match, and that the file is committed.'],
   [/^build failed: [\s\S]*(?:heap out of memory|\bKilled\b)/, 'The build needed more memory than the computer has.'],
   [/^build failed: [\s\S]*Could not resolve entry module ["'](?:\.\/)?index\.html["']/, 'The build did not find index.html where it expected it. Put index.html in the root of the website folder, next to package.json.'],
   [/^build failed: [\s\S]*(?:Cannot find module|ERR_MODULE_NOT_FOUND|Could not resolve|Failed to resolve import|Module not found)/, 'The build did not find a file or a package. Check that it is in the repository or in package.json, and that the capital letters in its name match.'],
