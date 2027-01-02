@@ -422,6 +422,7 @@ export const words: Record<string, string> = {
   'A package needs a newer Node version than the build environment uses.': 'Пакет потребує новішої версії Node, ніж та, що використовується під час збірки.',
   'npm could not reach the package registry. Try deploying again in a few minutes.': 'npm не зміг звернутися до реєстру пакетів. Спробуй повторити деплой за кілька хвилин.',
   'The build needed more memory than the computer has.': 'Збірці забракло пам’яті комп’ютера.',
+  'The build did not find index.html where it expected it. Put index.html in the root of the website folder, next to package.json.': 'Збірка не знайшла index.html там, де шукала. Поклади index.html у корінь папки сайту, поруч із package.json.',
   'The build did not find a file or a package. Check that it is in the repository or in package.json, and that the capital letters in its name match.': 'Збірка не знайшла файл або пакет. Перевір, чи він є в репозиторії або в package.json і чи збігаються великі літери в назві.',
   'The build uses a program that is not installed. Add it to package.json, commit and deploy again.': 'Збірка використовує програму, якої не встановлено. Додай її в package.json, зроби коміт і запусти деплой ще раз.',
   'The server runs a file type that Node cannot run on its own. Build the server to JavaScript first, or run it with a tool that reads that type.': 'Сервер запускає тип файлу, який Node не може запустити сам. Спершу збери сервер у JavaScript або запускай його інструментом, що читає цей тип.',
